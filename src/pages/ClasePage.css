@@ -1,4 +1,4 @@
-/* Panel del consejero: resumen de la unidad y tarjeta por conquistador. */
+/* Panel del consejero: resumen de su clase y tarjeta por conquistador. */
 .uni {
   max-width: 1080px;
   margin: 0 auto;
@@ -20,9 +20,22 @@
 }
 
 .uni-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 8px 0 14px;
   font-size: 28px;
   font-weight: 600;
+}
+
+/* Rombo con el color de la insignia de la clase */
+.uni-head__insignia {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--clase-guia, var(--jc-pino));
+  transform: rotate(45deg);
 }
 
 .uni-stats {
@@ -100,6 +113,26 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  margin: -6px;
+  padding: 6px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.uni-card__top:hover {
+  background: var(--jc-fondo);
+}
+
+.uni-card__top:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--jc-pino) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.uni-card__ir {
+  flex: none;
+  margin-left: -4px;
+  color: var(--jc-gris);
 }
 
 .uni-avatar {
@@ -137,13 +170,6 @@
   gap: 6px;
   font-size: 14px;
   color: var(--jc-gris);
-}
-
-.uni-card__who i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--clase);
 }
 
 .uni-card__pct {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronRight, MapPin, Megaphone, PenLine, RefreshCw, Tent, Trophy } from 'lucide-react';
+import { ArrowRight, ChevronRight, Megaphone, PenLine, RefreshCw, Tent, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import FotoPerfil from '../components/FotoPerfil';
@@ -333,14 +333,14 @@ export default function DashboardConquiPage() {
             </section>
 
             <section className="home-section home-section--avisos" aria-labelledby="home-avisos">
-              <h2 id="home-avisos">Avisos de tu unidad</h2>
+              <h2 id="home-avisos">Avisos de tu clase</h2>
               {anuncios.length === 0 ? (
                 <div className="home-empty">
                   <Megaphone size={20} aria-hidden="true" />
                   <p>
-                    {perfil.unidad
+                    {perfil.clase
                       ? 'No hay avisos nuevos. Cuando tu consejero publique uno, lo vas a ver acá.'
-                      : 'Cuando la dirección te asigne una unidad, vas a ver sus avisos acá.'}
+                      : 'Cuando la dirección te asigne una clase, vas a ver los avisos de tu consejero acá.'}
                   </p>
                 </div>
               ) : (
@@ -356,8 +356,10 @@ export default function DashboardConquiPage() {
                   ))}
                 </ul>
               )}
-              {perfil.unidad && (
-                <p className="home-notices__unit"><MapPin size={14} aria-hidden="true" />Unidad {perfil.unidad.nombre}</p>
+              {perfil.clase && (
+                <p className="home-notices__unit">
+                  <i className="home-notices__insignia" style={{ background: colorDeClase(perfil.clase) }} aria-hidden="true" />Clase {perfil.clase.nombre}
+                </p>
               )}
             </section>
           </div>

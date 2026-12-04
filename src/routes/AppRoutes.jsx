@@ -5,7 +5,8 @@ import ConfiguracionPage from '../pages/ConfiguracionPage';
 import EspecialidadesPage from '../pages/EspecialidadesPage';
 import EspecialidadDetallePage from '../pages/EspecialidadDetallePage';
 import MedalleroPage from '../pages/MedalleroPage';
-import UnidadPage from '../pages/UnidadPage';
+import FichaConquistadorPage from '../pages/FichaConquistadorPage';
+import ClasePage from '../pages/ClasePage';
 import SolicitudesPage from '../pages/SolicitudesPage';
 import UsuariosPage from '../pages/UsuariosPage';
 import AsistenciaPage from '../pages/AsistenciaPage';
@@ -40,7 +41,9 @@ export default function AppRoutes() {
 
       {/* Panel de unidad y evaluación del sábado para consejeros. */}
       <Route element={<ProtectedRoute rolesPermitidos={['CONSEJERO']} />}>
-        <Route path="/unidad" element={<UnidadPage />} />
+        <Route path="/clase" element={<ClasePage />} />
+        <Route path="/clase/:id" element={<FichaConquistadorPage />} />
+        <Route path="/unidad" element={<Navigate to="/clase" replace />} />
       </Route>
 
       {/* Bandeja de solicitudes de registro para dirección y secretaría. */}

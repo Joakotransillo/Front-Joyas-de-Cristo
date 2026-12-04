@@ -83,7 +83,7 @@ export default function EspecialidadDetallePage() {
   const veDesarrollo = typeof especialidad.desarrollada === 'boolean';
   const preguntas = Array.isArray(especialidad.preguntas) ? especialidad.preguntas : [];
   const esConquistador = perfil?.rol === 'CONQUISTADOR';
-  // Solo el consejero aprueba especialidades, y solo a los de su unidad.
+  // Solo el consejero aprueba especialidades, y solo a los chicos de su clase.
   const esConsejero = perfil?.rol === 'CONSEJERO';
 
   return (

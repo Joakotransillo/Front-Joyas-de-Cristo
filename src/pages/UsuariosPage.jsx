@@ -75,8 +75,11 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
         <div className="us-row__tags">
           <span className={'us-tag us-tag--' + usuario.rol.toLowerCase()}>{nombreRol(usuario.rol)}</span>
           {usuario.unidad && <span className="us-tag">{usuario.unidad.nombre}</span>}
-          {usuario.rol === 'CONQUISTADOR' && usuario.clase && (
-            <span className="us-tag"><i style={{ background: colorDeClase(usuario.clase) }} aria-hidden="true" />{usuario.clase.nombre}</span>
+          {(usuario.rol === 'CONQUISTADOR' || usuario.rol === 'CONSEJERO') && usuario.clase && (
+            <span className="us-tag">
+              <i style={{ background: colorDeClase(usuario.clase) }} aria-hidden="true" />
+              {usuario.rol === 'CONSEJERO' ? 'Guía ' + usuario.clase.nombre : usuario.clase.nombre}
+            </span>
           )}
           {inactivo && <span className="us-tag us-tag--off">Dado de baja</span>}
         </div>
@@ -102,9 +105,9 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
               {catalogo.unidades.map((unidad) => <option key={unidad.id} value={unidad.id}>{unidad.nombre}</option>)}
             </select>
           </div>
-          {rol === 'CONQUISTADOR' && (
+          {(rol === 'CONQUISTADOR' || rol === 'CONSEJERO') && (
             <div className="us-field">
-              <label htmlFor={'us-clase-' + usuario.id}>Clase</label>
+              <label htmlFor={'us-clase-' + usuario.id}>{rol === 'CONSEJERO' ? 'Clase que guía' : 'Clase'}</label>
               <select id={'us-clase-' + usuario.id} value={claseId} onChange={(event) => setClaseId(event.target.value)}>
                 <option value="">Sin clase</option>
                 {catalogo.clases.map((clase) => <option key={clase.id} value={clase.id}>{clase.nombre}</option>)}

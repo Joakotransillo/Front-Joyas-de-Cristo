@@ -217,7 +217,7 @@ export default function EvaluacionModal({ conquistador, onCerrar, onFirmado }) {
               <div className="ev-confirm">
                 <p>
                   <AlertTriangle size={18} aria-hidden="true" />
-                  Vas a firmar {cantidad} {cantidad === 1 ? 'requisito' : 'requisitos'} de {nombreCorto}. Las firmas no se pueden deshacer desde la app.
+                  Vas a firmar {cantidad} {cantidad === 1 ? 'requisito' : 'requisitos'} de {nombreCorto}. Si te equivocás, podés quitar la firma desde su ficha.
                 </p>
                 <ul className="ev-confirm__list">
                   {[...elegidos].slice(0, 4).map((id) => (

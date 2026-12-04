@@ -317,6 +317,13 @@
   color: var(--jc-gris);
 }
 
+.home-notices__insignia {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
 
 /* Encabezado con paisaje: el cielo cambia con el sol, como en el login */
 .home-hero {
