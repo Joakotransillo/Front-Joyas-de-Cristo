@@ -1,0 +1,218 @@
+/* Aprobación de una especialidad a los conquistadores de la unidad (solo consejeros). */
+.apr {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.apr--state {
+  align-items: center;
+  padding: 32px 0;
+  color: var(--jc-gris);
+  text-align: center;
+}
+
+.apr--state p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.apr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 0 4px;
+}
+
+.apr-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.apr-head span {
+  font-size: 14px;
+  color: var(--jc-gris);
+}
+
+.apr-list {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--jc-borde);
+  border-radius: 18px;
+  background: var(--jc-blanco);
+  list-style: none;
+  overflow: hidden;
+}
+
+.apr-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--jc-borde);
+}
+
+.apr-row:last-child {
+  border-bottom: 0;
+}
+
+.apr-row.is-done {
+  padding: 12px 16px;
+}
+
+/* Toda la fila es el área para tildar, cómoda con el dedo. */
+.apr-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.apr-pick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.apr-row.is-on {
+  background: var(--jc-salvia);
+}
+
+.apr-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--clase);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.apr-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.apr-who strong {
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.apr-who small {
+  font-size: 14px;
+  color: var(--jc-gris);
+}
+
+.apr-row.is-done .apr-who small {
+  color: var(--jc-pino);
+}
+
+/* Casilla redonda: vacía, o verde con tilde cuando está elegida. */
+.apr-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--jc-salvia-fuerte);
+  border-radius: 50%;
+  background: var(--jc-blanco);
+  color: transparent;
+}
+
+.apr-row.is-on .apr-check {
+  border-color: var(--jc-pino);
+  background: var(--jc-pino);
+  color: #fff;
+}
+
+.apr-done {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--jc-salvia);
+  color: var(--jc-pino);
+}
+
+.apr-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--jc-gris);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.apr-undo:hover:not(:disabled) {
+  background: var(--jc-fondo);
+  color: var(--jc-tinta);
+}
+
+.apr-undo:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.apr-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--jc-pino);
+}
+
+.apr-msg.is-error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #FBEAE5;
+  color: #8E3420;
+  font-weight: 400;
+}
+
+.apr-submit {
+  align-self: flex-start;
+}
+
+.apr-submit:disabled {
+  background: var(--jc-salvia-fuerte);
+  color: var(--jc-pino);
+  cursor: default;
+}
+
+.apr-pick:has(input:focus-visible),
+.apr-undo:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--jc-pino) 40%, transparent);
+  outline-offset: -3px;
+}
+
+@media (max-width: 520px) {
+  .apr-submit {
+    align-self: stretch;
+    justify-content: center;
+  }
+}
