@@ -122,7 +122,7 @@ export default function AsistenciaPage() {
     try {
       const respuesta = await guardarAsistencia({
         fecha,
-        unidadId: planilla.unidad.id,
+        unidadId: planilla.unidad?.id,
         registros: conquistadores.map((item) => ({ conquistador_id: item.id, ...(marcas[item.id] || VACIO) }))
       });
       setCambios(false);
@@ -142,7 +142,11 @@ export default function AsistenciaPage() {
       <div className="as">
         <header className="as-head">
           <span className="as-head__eyebrow"><ClipboardList size={16} aria-hidden="true" />Asistencia</span>
-          <h1>{planilla?.unidad ? 'Unidad ' + planilla.unidad.nombre : 'Asistencia del sábado'}</h1>
+          <h1>
+            {planilla?.clase
+              ? 'Clase ' + planilla.clase.nombre
+              : planilla?.unidad ? 'Unidad ' + planilla.unidad.nombre : 'Asistencia del sábado'}
+          </h1>
 
           <div className="as-filters">
             <label className="as-date">
@@ -185,7 +189,7 @@ export default function AsistenciaPage() {
             </button>
           </div>
         ) : conquistadores.length === 0 ? (
-          <div className="as-empty"><p>Esta unidad todavía no tiene conquistadores.</p></div>
+          <div className="as-empty"><p>{planilla?.clase ? 'Tu clase' : 'Esta unidad'} todavía no tiene conquistadores.</p></div>
         ) : (
           <>
             <div className="as-summary">
@@ -212,7 +216,11 @@ export default function AsistenciaPage() {
                       <span className="as-avatar" aria-hidden="true"><FotoPerfil usuario={item} /></span>
                       <div>
                         <strong>{item.nombre_completo}</strong>
-                        <span>{item.clase ? 'Clase ' + item.clase.nombre : 'Sin clase'}</span>
+                        <span>
+                          {planilla.clase
+                            ? (item.unidad ? 'Unidad ' + item.unidad.nombre : 'Sin unidad')
+                            : (item.clase ? 'Clase ' + item.clase.nombre : 'Sin clase')}
+                        </span>
                       </div>
                     </div>
                     <div className="as-row__marks">

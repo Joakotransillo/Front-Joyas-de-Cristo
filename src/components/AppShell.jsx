@@ -1,5 +1,5 @@
 import { Award, BookOpen, ClipboardList, House, Inbox, Medal, Settings, UserCog, Users } from 'lucide-react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useOutletContext } from 'react-router-dom';
 import brandLogo from '../assets/joyas-de-cristo-logo-256.png';
 import { temaParaPerfil } from '../styles/temaClase';
 import FotoPerfil from './FotoPerfil';
@@ -8,8 +8,8 @@ import './AppShell.css';
 // Secciones del menú. `roles` limita quién las ve; sin `roles`, las ven todos.
 // Biblioteca se suma cuando exista su pantalla.
 const SECCIONES = [
-  { to: '/dashboard', etiqueta: 'Inicio', Icono: House, roles: ['CONQUISTADOR', 'DIRECTOR', 'SECRETARIA'] },
-  { to: '/unidad', etiqueta: 'Mi unidad', Icono: Users, roles: ['CONSEJERO'] },
+  { to: '/dashboard', etiqueta: 'Inicio', Icono: House, roles: ['CONQUISTADOR', 'CONSEJERO', 'DIRECTOR', 'SECRETARIA'] },
+  { to: '/clase', etiqueta: 'Mi clase', Icono: Users, roles: ['CONSEJERO'] },
   { to: '/solicitudes', etiqueta: 'Solicitudes', Icono: Inbox, roles: ['DIRECTOR', 'SECRETARIA'] },
   { to: '/asistencia', etiqueta: 'Asistencia', Icono: ClipboardList, roles: ['CONSEJERO', 'SECRETARIA', 'DIRECTOR'] },
   { to: '/usuarios', etiqueta: 'Usuarios', Icono: UserCog, roles: ['DIRECTOR', 'SECRETARIA'] },
@@ -29,9 +29,11 @@ export { iniciales } from './FotoPerfil';
  */
 export default function AppShell({ perfil, children }) {
   const nombre = perfil?.nombre_completo || '';
-  // Mientras carga el perfil se muestra el menú del conquistador, que es el uso más común.
-  const rol = perfil?.rol || 'CONQUISTADOR';
-  const secciones = SECCIONES.filter((seccion) => !seccion.roles || seccion.roles.includes(rol));
+  // Mientras la pantalla carga el perfil, el rol sale de la sesión ya verificada (ProtectedRoute),
+  // así el menú no muestra por un instante las secciones de otro rol.
+  const sesion = useOutletContext();
+  const rol = perfil?.rol || sesion?.usuario?.rol || null;
+  const secciones = rol ? SECCIONES.filter((seccion) => !seccion.roles || seccion.roles.includes(rol)) : [];
 
   return (
     <div className="shell" style={temaParaPerfil(perfil)}>

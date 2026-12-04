@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Check, Megaphone, RefreshCw, Trash2 } from 'lucide-react';
 import { borrarAviso, obtenerAvisos, publicarAviso } from '../services/consejeroService';
-import './AvisosUnidad.css';
+import './AvisosClase.css';
 
 const MAX_TITULO = 150;
 const MAX_CONTENIDO = 2000;
-// En el inicio, cada conquistador ve los últimos avisos de su unidad.
+// En el inicio, cada conquistador ve los últimos avisos de su clase.
 const VISIBLES_EN_INICIO = 5;
 
 function aFecha(valor) {
@@ -31,10 +31,10 @@ function haceCuanto(valor) {
 const mensajeError = (error, alternativo) => error?.response?.data?.mensaje || alternativo;
 
 /**
- * Tablón de la unidad para el consejero: publicar avisos y sacarlos.
- * Los conquistadores los ven en su inicio.
+ * Tablón de la clase para el consejero: publicar avisos y sacarlos.
+ * Los chicos de su clase (de cualquier unidad) los ven en su inicio.
  */
-export default function AvisosUnidad() {
+export default function AvisosClase() {
   const [avisos, setAvisos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState('');
@@ -106,7 +106,7 @@ export default function AvisosUnidad() {
   return (
     <section className="avu" aria-labelledby="avu-titulo">
       <div className="avu-head">
-        <h2 id="avu-titulo">Avisos de la unidad</h2>
+        <h2 id="avu-titulo">Avisos para tu clase</h2>
         <p>Tus conquistadores ven los últimos {VISIBLES_EN_INICIO} en su inicio.</p>
       </div>
 

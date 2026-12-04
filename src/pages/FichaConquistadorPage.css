@@ -1,0 +1,525 @@
+/* Ficha de un conquistador para su consejero. Toma el color de la insignia de su clase. */
+.fc {
+  --clase: var(--jc-pino);
+  --clase-suave: var(--jc-salvia);
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-block: 16px 32px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+.fc-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: var(--jc-pino);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Encabezado: foto grande, nombre y datos */
+.fc-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.fc-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--clase);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
+  box-shadow: 0 0 0 4px var(--jc-fondo), 0 0 0 6px var(--clase-suave);
+  overflow: hidden;
+}
+
+.fc-head__quien {
+  min-width: 0;
+}
+
+.fc-head h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.fc-head p {
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: var(--jc-gris);
+}
+
+.fc-head__unidad {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fc-aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--jc-salvia);
+  color: var(--jc-pino-oscuro);
+  font-size: 15px;
+}
+
+.fc-aviso button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Avance */
+.fc-avance {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--clase-suave);
+}
+
+.fc-avance__fila {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.fc-avance__fila strong {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-avance__fila span {
+  font-size: 15px;
+  color: var(--jc-tinta);
+}
+
+.fc-barra {
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  overflow: hidden;
+}
+
+.fc-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--clase);
+}
+
+.fc-avance .fc-button {
+  margin-top: 16px;
+}
+
+/* Botones y enlaces */
+.fc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--jc-pino);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.fc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--jc-pino);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fc-link--peligro {
+  color: var(--jc-error);
+}
+
+.fc-link:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Tarjetas */
+.fc-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.fc-col {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.fc-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 18px;
+  background: var(--jc-blanco);
+}
+
+.fc-card h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.fc-sub,
+.fc-nota {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--jc-gris);
+}
+
+.fc-nota a {
+  color: var(--jc-pino);
+}
+
+/* Últimos sábados: un punto por sábado */
+.fc-sabados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-sabados li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 44px;
+}
+
+.fc-sabados__punto {
+  width: 22px;
+  height: 22px;
+  border: 2px dashed var(--jc-salvia-fuerte);
+  border-radius: 50%;
+}
+
+.fc-sabados li.is-presente .fc-sabados__punto {
+  border: 0;
+  background: var(--jc-pino);
+  box-shadow: inset 0 0 0 4px var(--jc-pino), inset 0 0 0 6px rgba(255, 255, 255, 0.35);
+}
+
+.fc-sabados small {
+  font-size: 12.5px;
+  color: var(--jc-gris);
+  white-space: nowrap;
+}
+
+.fc-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Especialidades */
+.fc-especialidades {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-especialidades li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--jc-arena);
+}
+
+.fc-especialidades svg {
+  flex: none;
+  color: var(--jc-fogata);
+}
+
+.fc-especialidades span {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.fc-especialidades small {
+  font-size: 13.5px;
+  color: var(--jc-arena-tinta);
+  white-space: nowrap;
+}
+
+/* Cuadernillo: una categoría por desplegable */
+.fc-libro h3 {
+  margin: 18px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--jc-gris);
+}
+
+.fc-cat {
+  border-bottom: 1px solid var(--jc-borde);
+}
+
+.fc-cat:last-child {
+  border-bottom: 0;
+}
+
+.fc-cat summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 2px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.fc-cat summary::-webkit-details-marker {
+  display: none;
+}
+
+.fc-cat__nombre {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.fc-cat__cuenta {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--jc-fondo);
+  color: var(--jc-gris);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-cat__cuenta.is-completa {
+  background: var(--jc-salvia);
+  color: var(--jc-pino);
+}
+
+.fc-cat__flecha {
+  flex: none;
+  color: var(--jc-gris);
+  transition: transform 0.2s ease;
+}
+
+.fc-cat[open] .fc-cat__flecha {
+  transform: rotate(180deg);
+}
+
+.fc-reqs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.fc-req {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 4px;
+}
+
+.fc-req__marca {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 2px solid var(--jc-salvia-fuerte);
+  border-radius: 50%;
+  color: #fff;
+}
+
+.fc-req.is-firmado .fc-req__marca {
+  border-color: var(--jc-pino);
+  background: var(--jc-pino);
+}
+
+.fc-req__texto p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.fc-req__texto b {
+  font-weight: 600;
+}
+
+.fc-req__num {
+  color: var(--jc-gris);
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-req__texto small,
+.fc-req__confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  color: var(--jc-gris);
+}
+
+.fc-req__confirmar span {
+  color: var(--jc-tinta);
+  font-weight: 500;
+}
+
+/* Carga y error */
+.fc--state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60vh;
+  text-align: center;
+  color: var(--jc-gris);
+}
+
+.fc--state h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--jc-tinta);
+}
+
+.fc-state__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.fc-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--jc-salvia);
+  border-top-color: var(--jc-pino);
+  border-radius: 50%;
+  animation: fc-spin 0.8s linear infinite;
+}
+
+@keyframes fc-spin {
+  to { transform: rotate(360deg); }
+}
+
+.fc-volver:focus-visible,
+.fc-button:focus-visible,
+.fc-link:focus-visible,
+.fc-cat summary:focus-visible,
+.fc-aviso button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--jc-pino) 40%, transparent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  .fc {
+    padding: 28px 40px 48px;
+  }
+
+  .fc-head h1 {
+    font-size: 32px;
+  }
+
+  .fc-avance {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 24px;
+  }
+
+  .fc-avance .fc-barra {
+    grid-column: 1;
+  }
+
+  .fc-avance .fc-button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+
+  .fc-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    align-items: start;
+  }
+
+  .fc-col {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .fc-card--cuadernillo {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-spinner {
+    animation-duration: 2s;
+  }
+
+  .fc-cat__flecha {
+    transition: none;
+  }
+}

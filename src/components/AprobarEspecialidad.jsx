@@ -15,7 +15,7 @@ function fechaCorta(valor) {
 const mensajeError = (error, alternativo) => error?.response?.data?.mensaje || alternativo;
 
 /**
- * Para el consejero: los conquistadores de su unidad con esta especialidad.
+ * Para el consejero: los conquistadores de su clase con esta especialidad.
  * Tilda a los que la terminaron y la aprueba a todos juntos; también puede deshacer.
  */
 export default function AprobarEspecialidad({ especialidadId, nombre }) {
@@ -33,7 +33,7 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
     try {
       setDatos(await obtenerEspecialidadEnUnidad(especialidadId));
     } catch (error) {
-      setErrorCarga(mensajeError(error, 'No pudimos cargar tu unidad. Revisá la conexión e intentá de nuevo.'));
+      setErrorCarga(mensajeError(error, 'No pudimos cargar tu clase. Revisá la conexión e intentá de nuevo.'));
     } finally {
       setCargando(false);
     }
@@ -93,7 +93,7 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
     return (
       <div className="apr apr--state" role="status">
         <span className="esp-spinner" aria-hidden="true" />
-        <p>Cargando tu unidad...</p>
+        <p>Cargando tu clase...</p>
       </div>
     );
   }
@@ -101,7 +101,7 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
   if (errorCarga || !datos) {
     return (
       <div className="apr apr--state">
-        <p role="alert">{errorCarga || 'No pudimos cargar tu unidad.'}</p>
+        <p role="alert">{errorCarga || 'No pudimos cargar tu clase.'}</p>
         <button type="button" className="esp-button" onClick={() => cargar()}>
           <RefreshCw size={18} aria-hidden="true" />Intentar de nuevo
         </button>
@@ -115,7 +115,7 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
   if (conquistadores.length === 0) {
     return (
       <div className="esp-empty">
-        <p>Tu unidad todavía no tiene conquistadores.</p>
+        <p>Tu clase todavía no tiene conquistadores.</p>
       </div>
     );
   }
@@ -123,13 +123,13 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
   return (
     <section className="apr" aria-labelledby="apr-titulo">
       <div className="apr-head">
-        <h2 id="apr-titulo">Unidad {datos.unidad?.nombre}</h2>
+        <h2 id="apr-titulo">Clase {datos.clase?.nombre}</h2>
         <span>{aprobados} de {conquistadores.length} la tienen</span>
       </div>
 
       <ul className="apr-list">
         {conquistadores.map((item) => {
-          const color = colorDeClase(item.clase);
+          const color = colorDeClase(datos.clase);
           const elegido = elegidos.has(item.id);
           const contenido = (
             <>
@@ -139,7 +139,7 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
                 <small>
                   {item.aprobada
                     ? ['Aprobada el ' + fechaCorta(item.fecha_completado), item.evaluador_nombre && 'por ' + item.evaluador_nombre].filter(Boolean).join(' ')
-                    : (item.clase ? 'Clase ' + item.clase.nombre : 'Sin clase asignada')}
+                    : (item.unidad ? 'Unidad ' + item.unidad.nombre : 'Sin unidad')}
                 </small>
               </span>
             </>
