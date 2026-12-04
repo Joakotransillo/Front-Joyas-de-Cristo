@@ -1,4 +1,5 @@
 @import './styles/tema.css';
+@import './styles/detalles.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

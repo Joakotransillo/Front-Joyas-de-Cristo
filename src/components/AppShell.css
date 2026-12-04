@@ -62,7 +62,20 @@
   text-decoration: none;
 }
 
-.shell-tabs__link span {
+.shell-tabs__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  transition: background 0.18s ease;
+}
+
+.shell-tabs__link.active .shell-tabs__icon {
+  background: var(--jc-salvia);
+}
+
+.shell-tabs__link > span:last-child {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
