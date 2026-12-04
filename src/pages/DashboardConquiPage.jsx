@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronRight, MapPin, Megaphone, PenLine, RefreshCw, Tent, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import AppShell, { iniciales } from '../components/AppShell';
+import AppShell from '../components/AppShell';
+import FotoPerfil from '../components/FotoPerfil';
 import CampScene, { PALETAS } from '../components/CampScene';
 import useMomentoDelDia from '../hooks/useMomentoDelDia';
 import { obtenerInicioConquistador } from '../services/conquisService';
@@ -201,7 +202,7 @@ export default function DashboardConquiPage() {
             <h1>{saludo.replace('!', '')}, {nombreCorto}!</h1>
           </div>
           <Link className="home-hero__me" to="/configuracion" aria-label="Configuración">
-            {iniciales(perfil.nombre_completo)}
+            <FotoPerfil usuario={perfil} />
           </Link>
         </section>
 

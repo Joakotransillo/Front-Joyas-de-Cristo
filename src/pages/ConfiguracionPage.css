@@ -23,16 +23,76 @@
 }
 
 .cfg-profile__avatar {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
   width: 64px;
   height: 64px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: var(--jc-pino);
   color: #fff;
+  font: inherit;
   font-size: 22px;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.cfg-profile__avatar:disabled {
+  cursor: wait;
+}
+
+/* Botoncito de cámara sobre el avatar. */
+.cfg-profile__camera {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--jc-salvia);
+  border-radius: 50%;
+  background: var(--jc-blanco);
+  color: var(--jc-pino);
+}
+
+.cfg-profile__photo-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.cfg-profile__photo-actions button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--jc-pino);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cfg-profile__photo-actions button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.cfg-profile__photo-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.cfg-error--foto {
+  margin-top: 10px;
+}
+
+.cfg-spinner.cfg-spinner--mini {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
 }
 
 .cfg-profile__copy {
@@ -255,6 +315,8 @@
 }
 
 .cfg-button:focus-visible,
+.cfg-profile__avatar:focus-visible,
+.cfg-profile__photo-actions button:focus-visible,
 .cfg-row:focus-visible,
 .cfg-show:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--jc-pino) 40%, transparent);

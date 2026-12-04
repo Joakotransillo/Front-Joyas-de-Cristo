@@ -2,6 +2,7 @@ import { Award, BookOpen, ClipboardList, House, Inbox, Medal, Settings, UserCog,
 import { Link, NavLink } from 'react-router-dom';
 import brandLogo from '../assets/joyas-de-cristo-logo-256.png';
 import { temaParaPerfil } from '../styles/temaClase';
+import FotoPerfil from './FotoPerfil';
 import './AppShell.css';
 
 // Secciones del menú. `roles` limita quién las ve; sin `roles`, las ven todos.
@@ -20,10 +21,7 @@ const SECCIONES = [
 // En la barra del celular se usa la etiqueta corta para que entren las cinco secciones.
 const CONFIGURACION = { to: '/configuracion', etiqueta: 'Configuración', corta: 'Ajustes', Icono: Settings };
 
-export function iniciales(nombre = '') {
-  return nombre.trim().split(/\s+/).filter(Boolean).slice(0, 2)
-    .map((parte) => parte[0]).join('').toUpperCase() || 'JC';
-}
+export { iniciales } from './FotoPerfil';
 
 /**
  * Estructura de las pantallas internas: menú lateral en computadora y barra inferior en celular.
@@ -56,7 +54,7 @@ export default function AppShell({ perfil, children }) {
         </nav>
 
         <NavLink className="shell-side__me" to={CONFIGURACION.to}>
-          <span className="shell-avatar">{iniciales(nombre)}</span>
+          <span className="shell-avatar"><FotoPerfil usuario={perfil} /></span>
           <span className="shell-side__me-copy">
             <strong>{nombre || 'Mi cuenta'}</strong>
             <small>Configuración</small>

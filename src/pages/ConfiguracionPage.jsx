@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Check, ChevronDown, Eye, EyeOff, KeyRound, LogOut, RefreshCw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Camera, Check, ChevronDown, Eye, EyeOff, KeyRound, LogOut, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import AppShell, { iniciales } from '../components/AppShell';
+import AppShell from '../components/AppShell';
+import FotoPerfil from '../components/FotoPerfil';
 import { actualizarPerfil, cambiarContrasena, cerrarSesion, obtenerPerfil } from '../services/authService';
+import { borrarFoto, subirFoto } from '../services/fotoService';
 import './ConfiguracionPage.css';
 
 const NOMBRES_ROL = {
@@ -70,6 +72,10 @@ export default function ConfiguracionPage() {
   const [guardandoClave, setGuardandoClave] = useState(false);
   const [errorClave, setErrorClave] = useState('');
   const [claveGuardada, setClaveGuardada] = useState(false);
+
+  const selectorFoto = useRef(null);
+  const [cambiandoFoto, setCambiandoFoto] = useState(false);
+  const [errorFoto, setErrorFoto] = useState('');
 
   const [saliendo, setSaliendo] = useState(false);
 
@@ -167,6 +173,42 @@ export default function ConfiguracionPage() {
     }
   };
 
+  const elegirFoto = () => {
+    setErrorFoto('');
+    selectorFoto.current?.click();
+  };
+
+  const alElegirFoto = async (event) => {
+    const archivo = event.target.files?.[0];
+    // Se limpia para que elegir la misma foto otra vez también dispare el cambio.
+    event.target.value = '';
+    if (!archivo) return;
+
+    setCambiandoFoto(true);
+    setErrorFoto('');
+    try {
+      const version = await subirFoto(archivo);
+      setPerfil((actual) => ({ ...actual, foto_version: version }));
+    } catch (error) {
+      setErrorFoto(error?.response?.data?.mensaje || error?.message || 'No pudimos subir la foto. Intentá de nuevo.');
+    } finally {
+      setCambiandoFoto(false);
+    }
+  };
+
+  const quitarFoto = async () => {
+    setCambiandoFoto(true);
+    setErrorFoto('');
+    try {
+      await borrarFoto();
+      setPerfil((actual) => ({ ...actual, foto_version: null }));
+    } catch (error) {
+      setErrorFoto(mensajeError(error, 'No pudimos quitar la foto. Intentá de nuevo.'));
+    } finally {
+      setCambiandoFoto(false);
+    }
+  };
+
   const salir = async () => {
     setSaliendo(true);
     try {
@@ -206,13 +248,40 @@ export default function ConfiguracionPage() {
         <h1 className="cfg-title">Configuración</h1>
 
         <section className="cfg-profile" aria-label="Tu cuenta">
-          <span className="cfg-profile__avatar" aria-hidden="true">{iniciales(perfil.nombre_completo)}</span>
+          <button
+            type="button"
+            className="cfg-profile__avatar"
+            onClick={elegirFoto}
+            disabled={cambiandoFoto}
+            aria-label={perfil.foto_version ? 'Cambiar tu foto' : 'Agregar una foto'}
+          >
+            <FotoPerfil usuario={perfil} />
+            <span className="cfg-profile__camera" aria-hidden="true">
+              {cambiandoFoto ? <span className="cfg-spinner cfg-spinner--mini" /> : <Camera size={15} />}
+            </span>
+          </button>
+          <input
+            ref={selectorFoto}
+            type="file"
+            accept="image/*"
+            onChange={alElegirFoto}
+            hidden
+          />
           <div className="cfg-profile__copy">
             <strong>{perfil.nombre_completo}</strong>
             <span>{descripcionLugar(perfil)}</span>
             <small>Integrante n.º {perfil.id}</small>
+            <div className="cfg-profile__photo-actions">
+              <button type="button" onClick={elegirFoto} disabled={cambiandoFoto}>
+                {perfil.foto_version ? 'Cambiar foto' : 'Agregar foto'}
+              </button>
+              {perfil.foto_version && (
+                <button type="button" onClick={quitarFoto} disabled={cambiandoFoto}>Quitar</button>
+              )}
+            </div>
           </div>
         </section>
+        {errorFoto && <p className="cfg-error cfg-error--foto" role="alert">{errorFoto}</p>}
         {(perfil.rol === 'CONQUISTADOR' || perfil.rol === 'CONSEJERO') && (
           <p className="cfg-note">Tu clase y tu unidad las asigna la dirección del club.</p>
         )}

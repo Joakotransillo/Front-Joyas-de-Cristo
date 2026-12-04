@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, ClipboardCheck, RefreshCw, Users } from 'lucide-react';
-import AppShell, { iniciales } from '../components/AppShell';
+import AppShell from '../components/AppShell';
+import AvisosUnidad from '../components/AvisosUnidad';
+import FotoPerfil from '../components/FotoPerfil';
 import EvaluacionModal from '../components/EvaluacionModal';
 import { obtenerPerfil } from '../services/authService';
 import { obtenerMiUnidad } from '../services/consejeroService';
@@ -9,7 +11,7 @@ import './UnidadPage.css';
 
 /**
  * Panel del consejero: los conquistadores de su unidad con su avance,
- * y acceso a la evaluación presencial del sábado.
+ * acceso a la evaluación presencial del sábado y el tablón de avisos de la unidad.
  */
 export default function UnidadPage() {
   const [perfil, setPerfil] = useState(null);
@@ -115,10 +117,15 @@ export default function UnidadPage() {
               return (
                 <li key={item.id} className="uni-card" style={{ '--clase': color }}>
                   <div className="uni-card__top">
-                    <span className="uni-avatar" aria-hidden="true">{iniciales(item.nombre_completo)}</span>
+                    <span className="uni-avatar" aria-hidden="true"><FotoPerfil usuario={item} /></span>
                     <div className="uni-card__who">
                       <strong>{item.nombre_completo}</strong>
-                      <span><i aria-hidden="true" />{item.clase ? 'Clase ' + item.clase.nombre : 'Sin clase asignada'}</span>
+                      <span>
+                        <i aria-hidden="true" />{item.clase ? 'Clase ' + item.clase.nombre : 'Sin clase asignada'}
+                        {typeof item.especialidades_completadas === 'number' && (
+                          ' · ' + item.especialidades_completadas + (item.especialidades_completadas === 1 ? ' especialidad' : ' especialidades')
+                        )}
+                      </span>
                     </div>
                     <span className="uni-card__pct">{avance.porcentaje || 0}%</span>
                   </div>
@@ -149,6 +156,8 @@ export default function UnidadPage() {
             })}
           </ul>
         )}
+
+        <AvisosUnidad />
       </div>
 
       {evaluando && (
