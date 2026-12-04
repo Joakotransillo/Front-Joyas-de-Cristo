@@ -1,4 +1,4 @@
-/* Detalle de una especialidad: parche grande, estado, preguntas y (para consejeros) el desarrollo. */
+/* Ficha de una especialidad con la forma de la hoja del manual. --cat es el color de la categoría. */
 .espd {
   max-width: 760px;
 }
@@ -7,6 +7,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   color: var(--jc-pino);
   font-size: 15px;
   font-weight: 500;
@@ -17,46 +18,73 @@
   text-decoration: underline;
 }
 
-.espd-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
+/* La hoja */
+.espf {
+  margin-top: 6px;
+  overflow: hidden;
+  border: 1px solid #DCD7CA;
+  border-radius: 8px;
+  background: #FFFDF8;
+  box-shadow: 0 2px 0 #E9E4D6, 0 8px 22px rgba(30, 42, 36, 0.08);
 }
 
-.espd-head {
+.espf-franja {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--cat);
+  color: var(--cat-texto);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.espf-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 16px 18px;
+  border-bottom: 2px solid var(--jc-tinta);
+}
+
+.espf-datos {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
-  margin: 18px 0 22px;
-  text-align: center;
+  min-width: 0;
 }
 
-.espd-head .parche {
-  margin-bottom: 10px;
-}
-
-.espd-head h1 {
+.espf-datos h1 {
   margin: 0;
-  font-size: 26px;
-  font-weight: 600;
-  text-wrap: balance;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
-.espd-head p {
+.espf-datos p {
   margin: 0;
-  font-size: 15px;
   color: var(--jc-gris);
+  font-size: 15px;
+}
+
+.espf-datos .espf-codigo {
+  color: var(--cat-tinta);
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .espd-state {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
-  padding: 5px 14px;
+  margin-top: 6px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: var(--jc-arena);
   color: var(--jc-arena-tinta);
@@ -69,9 +97,10 @@
   color: var(--jc-pino);
 }
 
+/* Consejeros y dirección: requisitos, desarrollo y aprobar */
 .espd-switch {
   display: flex;
-  margin-bottom: 14px;
+  margin: 16px 16px 0;
   padding: 4px;
   border-radius: 12px;
   background: var(--jc-salvia);
@@ -104,7 +133,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   padding: 10px 14px;
   border-radius: 12px;
   background: var(--jc-arena);
@@ -112,58 +141,94 @@
   font-size: 14px;
 }
 
-.espd-list {
+.espf-aprobar {
+  padding: 16px;
+}
+
+/* Puntos */
+.espf-requisitos {
+  padding: 16px 16px 8px;
+}
+
+.espf-requisitos h2 {
+  margin: 0 0 8px;
+  color: var(--jc-gris);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.espf-vacio {
+  margin: 0 0 12px;
+  color: var(--jc-gris);
+  font-size: 15px;
+}
+
+.espf-puntos {
   margin: 0;
-  padding: 4px 20px;
-  border: 1px solid var(--jc-borde);
-  border-radius: 18px;
-  background: var(--jc-blanco);
+  padding: 0;
   list-style: none;
 }
 
-.espd-q {
+.espf-punto {
   display: flex;
-  gap: 14px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--jc-borde);
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px dotted #CFC9B8;
 }
 
-.espd-q:last-child {
+.espf-punto:last-child {
   border-bottom: 0;
 }
 
-.espd-q__num {
+.espf-punto__num {
   display: grid;
-  place-items: center;
   flex: none;
+  place-items: center;
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--jc-salvia);
-  color: var(--jc-pino);
-  font-size: 14px;
-  font-weight: 600;
+  background: color-mix(in srgb, var(--cat) 14%, #fff);
+  color: var(--cat-tinta);
+  font-size: 16px;
+  font-weight: 700;
 }
 
-.espd-q__body {
+.espf-punto__cuerpo {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
-.espd-q__body p {
+.espf-punto__cuerpo p {
   margin: 0;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.45;
   overflow-wrap: anywhere;
+}
+
+.espf-incisos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #33473D;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.espf-incisos strong {
+  color: var(--cat-tinta);
 }
 
 .espd-answer {
   padding: 12px 14px;
-  border-left: 3px solid var(--jc-pino);
-  border-radius: 0;
+  border-radius: 10px;
   background: var(--jc-fondo);
   font-size: 15px;
   line-height: 1.55;
@@ -171,7 +236,6 @@
 }
 
 .espd-answer--empty {
-  border-left-color: var(--jc-borde);
   color: var(--jc-gris);
   font-style: italic;
 }
@@ -183,7 +247,23 @@
 }
 
 @media (min-width: 900px) {
-  .espd-head h1 {
-    font-size: 32px;
+  .espf-head {
+    padding: 26px 24px 22px;
+  }
+
+  .espf-datos h1 {
+    font-size: 34px;
+  }
+
+  .espd-switch {
+    margin: 18px 24px 0;
+  }
+
+  .espf-requisitos {
+    padding: 18px 24px 10px;
+  }
+
+  .espf-aprobar {
+    padding: 18px 24px;
   }
 }
