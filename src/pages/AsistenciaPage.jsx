@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, CalendarDays, Check, ClipboardList, Clock, Coins, RefreshCw, Shirt, UserCheck } from 'lucide-react';
-import AppShell, { iniciales } from '../components/AppShell';
+import AppShell from '../components/AppShell';
+import FotoPerfil from '../components/FotoPerfil';
 import { guardarAsistencia, obtenerAsistencia } from '../services/asistenciaService';
 import { obtenerPerfil } from '../services/authService';
 import { colorDeClase } from '../styles/temaClase';
@@ -208,7 +209,7 @@ export default function AsistenciaPage() {
                 return (
                   <li key={item.id} className={marca.presente ? 'as-row is-in' : 'as-row'} style={{ '--clase': colorDeClase(item.clase) }}>
                     <div className="as-row__who">
-                      <span className="as-avatar" aria-hidden="true">{iniciales(item.nombre_completo)}</span>
+                      <span className="as-avatar" aria-hidden="true"><FotoPerfil usuario={item} /></span>
                       <div>
                         <strong>{item.nombre_completo}</strong>
                         <span>{item.clase ? 'Clase ' + item.clase.nombre : 'Sin clase'}</span>
