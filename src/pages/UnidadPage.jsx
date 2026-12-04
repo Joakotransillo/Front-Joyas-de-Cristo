@@ -118,7 +118,12 @@ export default function UnidadPage() {
                     <span className="uni-avatar" aria-hidden="true">{iniciales(item.nombre_completo)}</span>
                     <div className="uni-card__who">
                       <strong>{item.nombre_completo}</strong>
-                      <span><i aria-hidden="true" />{item.clase ? 'Clase ' + item.clase.nombre : 'Sin clase asignada'}</span>
+                      <span>
+                        <i aria-hidden="true" />{item.clase ? 'Clase ' + item.clase.nombre : 'Sin clase asignada'}
+                        {typeof item.especialidades_completadas === 'number' && (
+                          ' · ' + item.especialidades_completadas + (item.especialidades_completadas === 1 ? ' especialidad' : ' especialidades')
+                        )}
+                      </span>
                     </div>
                     <span className="uni-card__pct">{avance.porcentaje || 0}%</span>
                   </div>

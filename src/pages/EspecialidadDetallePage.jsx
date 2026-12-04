@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Lock, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Check, Lock, RefreshCw, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import AppShell from '../components/AppShell';
+import AprobarEspecialidad from '../components/AprobarEspecialidad';
 import Parche from '../components/Parche';
 import { obtenerPerfil } from '../services/authService';
 import { obtenerEspecialidad } from '../services/especialidadesService';
@@ -82,6 +83,8 @@ export default function EspecialidadDetallePage() {
   const veDesarrollo = typeof especialidad.desarrollada === 'boolean';
   const preguntas = Array.isArray(especialidad.preguntas) ? especialidad.preguntas : [];
   const esConquistador = perfil?.rol === 'CONQUISTADOR';
+  // Solo el consejero aprueba especialidades, y solo a los de su unidad.
+  const esConsejero = perfil?.rol === 'CONSEJERO';
 
   return (
     <AppShell perfil={perfil}>
@@ -109,6 +112,11 @@ export default function EspecialidadDetallePage() {
             <button type="button" className={vista === 'desarrollada' ? 'is-on' : ''} aria-pressed={vista === 'desarrollada'} onClick={() => setVista('desarrollada')}>
               <Lock size={14} aria-hidden="true" />Desarrollada
             </button>
+            {esConsejero && (
+              <button type="button" className={vista === 'unidad' ? 'is-on' : ''} aria-pressed={vista === 'unidad'} onClick={() => setVista('unidad')}>
+                <Users size={15} aria-hidden="true" />Aprobar
+              </button>
+            )}
           </div>
         )}
 
@@ -121,7 +129,9 @@ export default function EspecialidadDetallePage() {
           </p>
         )}
 
-        {preguntas.length === 0 ? (
+        {vista === 'unidad' && esConsejero ? (
+          <AprobarEspecialidad especialidadId={especialidad.id} nombre={especialidad.nombre} />
+        ) : preguntas.length === 0 ? (
           <div className="esp-empty">
             <p>Esta especialidad todavía no tiene preguntas cargadas.</p>
           </div>
