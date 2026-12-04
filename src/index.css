@@ -9,3 +9,12 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Foto de perfil dentro de los avatares redondos (ver components/FotoPerfil.jsx). */
+.jc-foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
