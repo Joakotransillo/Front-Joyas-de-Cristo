@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, ClipboardCheck, RefreshCw, Users } from 'lucide-react';
 import AppShell, { iniciales } from '../components/AppShell';
+import AvisosUnidad from '../components/AvisosUnidad';
 import EvaluacionModal from '../components/EvaluacionModal';
 import { obtenerPerfil } from '../services/authService';
 import { obtenerMiUnidad } from '../services/consejeroService';
@@ -9,7 +10,7 @@ import './UnidadPage.css';
 
 /**
  * Panel del consejero: los conquistadores de su unidad con su avance,
- * y acceso a la evaluación presencial del sábado.
+ * acceso a la evaluación presencial del sábado y el tablón de avisos de la unidad.
  */
 export default function UnidadPage() {
   const [perfil, setPerfil] = useState(null);
@@ -149,6 +150,8 @@ export default function UnidadPage() {
             })}
           </ul>
         )}
+
+        <AvisosUnidad />
       </div>
 
       {evaluando && (
