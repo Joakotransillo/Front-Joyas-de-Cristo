@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Pencil, RefreshCw, Search, UserCheck, UserCog, UserX, X } from 'lucide-react';
-import AppShell, { iniciales } from '../components/AppShell';
+import AppShell from '../components/AppShell';
+import FotoPerfil from '../components/FotoPerfil';
 import { obtenerPerfil } from '../services/authService';
 import { editarUsuario, obtenerCatalogo, obtenerUsuarios } from '../services/directorService';
 import { colorDeClase } from '../styles/temaClase';
@@ -65,7 +66,7 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
     <li className={inactivo ? 'us-row is-off' : 'us-row'}>
       <div className="us-row__main">
         <span className="us-avatar" style={{ '--clase': usuario.rol === 'CONQUISTADOR' && usuario.clase ? colorDeClase(usuario.clase) : 'var(--jc-pino)' }} aria-hidden="true">
-          {iniciales(usuario.nombre_completo)}
+          <FotoPerfil usuario={usuario} />
         </span>
         <div className="us-row__who">
           <strong>{usuario.nombre_completo}{esUnoMismo && <small> (vos)</small>}</strong>
