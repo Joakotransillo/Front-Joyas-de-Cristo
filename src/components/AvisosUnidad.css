@@ -1,0 +1,220 @@
+/* Tablón de avisos de la unidad (Mi unidad, consejero). Usa .uni-button de UnidadPage.css. */
+.avu {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.avu-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.avu-head p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--jc-gris);
+}
+
+.avu-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.avu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 18px;
+  background: var(--jc-blanco);
+}
+
+.avu-form input,
+.avu-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 12px;
+  background: var(--jc-fondo);
+  color: var(--jc-tinta);
+  font: inherit;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.avu-form input {
+  font-weight: 500;
+}
+
+.avu-form textarea {
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.avu-form input:focus,
+.avu-form textarea:focus {
+  border-color: var(--jc-pino);
+  background: var(--jc-blanco);
+  outline: 3px solid color-mix(in srgb, var(--jc-pino) 20%, transparent);
+}
+
+.avu-form__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.avu-form .uni-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.avu-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--jc-pino);
+}
+
+.avu-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #FBEAE5;
+  color: #8E3420;
+  font-size: 14px;
+}
+
+.avu-muted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 4px;
+  font-size: 15px;
+  color: var(--jc-gris);
+}
+
+.avu-muted p {
+  margin: 0;
+}
+
+.avu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Fichas arena, como los avisos que ve el conquistador en su inicio. */
+.avu-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 14px 14px 18px;
+  border-radius: 16px;
+  background: var(--jc-arena);
+}
+
+.avu-item__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.avu-item__body strong {
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.avu-item__body p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.avu-item__body small {
+  font-size: 13px;
+  color: var(--jc-arena-tinta);
+}
+
+.avu-delete {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: -6px -4px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--jc-arena-tinta);
+  cursor: pointer;
+}
+
+.avu-delete:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--jc-error);
+}
+
+.avu-confirm {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 10px;
+  max-width: 50%;
+  font-size: 14px;
+}
+
+.avu-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--jc-pino);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.avu-link--danger {
+  color: var(--jc-error);
+}
+
+.avu-link:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.avu-delete:focus-visible,
+.avu-link:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--jc-pino) 40%, transparent);
+  outline-offset: 2px;
+}
