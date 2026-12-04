@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, Inbox, RefreshCw } from 'lucide-react';
+import { ChevronRight, Compass, Gem, Medal, PenLine, RefreshCw, TrendingUp, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
+import CurvasDeNivel from '../components/CurvasDeNivel';
+import EscenaEncabezado from '../components/EscenaEncabezado';
+import Piedra from '../components/Piedra';
+import useContador from '../hooks/useContador';
 import useMomentoDelDia from '../hooks/useMomentoDelDia';
 import { obtenerPerfil } from '../services/authService';
 import { obtenerMetricas } from '../services/directorService';
 import { colorDeClase } from '../styles/temaClase';
+import { piedraDeUnidad } from '../styles/temaUnidad';
 import './DirectorDashboardPage.css';
 
 function sabadoCorto(texto) {
@@ -13,18 +18,45 @@ function sabadoCorto(texto) {
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' }).format(fecha).replace('.', '');
 }
 
-// Barra horizontal con su valor escrito al lado (el número nunca depende solo del color).
-function Barra({ etiqueta, detalle, valor, color, vacio }) {
+// Indicador con un ícono de trazo fino y el número que cuenta al aparecer.
+function Indicador({ etiqueta, valor, sufijo = '', Icono }) {
+  const visible = useContador(valor);
   return (
-    <li className="dd-bar">
+    <div className="dd-kpi jc-ficha">
+      <Icono className="dd-kpi__icon" size={20} strokeWidth={1.8} aria-hidden="true" />
+      <small>{etiqueta}</small>
+      <strong aria-label={`${valor}${sufijo}`}><span aria-hidden="true">{visible}{sufijo}</span></strong>
+    </div>
+  );
+}
+
+// Banderita al final de la barra de cada unidad, como quien marca hasta dónde llegó.
+function Banderita({ color, asta }) {
+  return (
+    <svg className="dd-bar__flag" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true" focusable="false">
+      <path d="M1.5 1v15" stroke={asta} strokeWidth="1.5" />
+      <path d="M2 1.5h8l-2 3 2 3H2z" fill={color} />
+    </svg>
+  );
+}
+
+// Barra horizontal con su valor escrito al lado (el número nunca depende solo del color).
+function Barra({ etiqueta, detalle, valor, color, vacio, marca, tinta, pista, bandera }) {
+  return (
+    <li className={marca ? 'dd-bar dd-bar--marca' : 'dd-bar'} style={pista ? { '--pista': pista } : undefined}>
+      {marca}
       <div className="dd-bar__label">
         <span>{etiqueta}</span>
         {detalle && <small>{detalle}</small>}
       </div>
       <div className="dd-bar__track" aria-hidden="true">
-        {!vacio && <span style={{ width: `${Math.max(valor, 1)}%`, background: color }} />}
+        {!vacio && (
+          <span className="jc-crece-ancho" style={{ width: `${Math.max(valor, 1)}%`, background: color }}>
+            {bandera && valor > 0 && <Banderita color={color} asta={tinta || color} />}
+          </span>
+        )}
       </div>
-      <strong className="dd-bar__value">{vacio ? '—' : `${valor}%`}</strong>
+      <strong className="dd-bar__value" style={tinta ? { color: tinta } : undefined}>{vacio ? '—' : `${valor}%`}</strong>
     </li>
   );
 }
@@ -88,108 +120,119 @@ export default function DirectorDashboardPage() {
   return (
     <AppShell perfil={perfil}>
       <div className="dd">
-        <header className="dd-head">
-          <h1>{saludo.replace('!', '')}{nombreCorto ? `, ${nombreCorto}` : ''}!</h1>
-          <p>Así está el club hoy.</p>
-        </header>
+        <EscenaEncabezado
+          titulo={`${saludo.replace('!', '')}${nombreCorto ? `, ${nombreCorto}` : ''}!`}
+          subtitulo="Así está el club hoy."
+        />
 
-        {totales.solicitudes_pendientes > 0 && (
-          <Link className="dd-alert" to="/solicitudes">
-            <Inbox size={20} aria-hidden="true" />
-            <span>
-              Tenés <b>{totales.solicitudes_pendientes}</b> {totales.solicitudes_pendientes === 1 ? 'solicitud' : 'solicitudes'} de cuenta para revisar
-            </span>
-            <ChevronRight size={18} aria-hidden="true" />
-          </Link>
-        )}
+        <div className="dd-body">
+          <CurvasDeNivel />
 
-        <section className="dd-kpis" aria-label="Indicadores del club">
-          <div className="dd-kpi"><small>Conquistadores</small><strong>{totales.conquistadores}</strong></div>
-          <div className="dd-kpi"><small>Avance promedio</small><strong>{totales.avance_promedio}%</strong></div>
-          <div className="dd-kpi"><small>Requisitos firmados</small><strong>{totales.requisitos_firmados}</strong></div>
-          <div className="dd-kpi"><small>Especialidades</small><strong>{totales.especialidades_completadas}</strong></div>
-          <div className="dd-kpi"><small>Consejeros</small><strong>{totales.consejeros}</strong></div>
-          <div className="dd-kpi"><small>Unidades</small><strong>{totales.unidades}</strong></div>
-        </section>
+          {totales.solicitudes_pendientes > 0 && (
+            <Link className="dd-alert jc-ficha" to="/solicitudes">
+              <span className="jc-latido" aria-hidden="true" />
+              <span className="dd-alert__texto">
+                Tenés <b>{totales.solicitudes_pendientes}</b> {totales.solicitudes_pendientes === 1 ? 'solicitud' : 'solicitudes'} de cuenta para revisar
+              </span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
+          )}
 
-        <div className="dd-grid">
-          <section className="dd-card" aria-labelledby="dd-unidades">
-            <h2 id="dd-unidades">Avance por unidad</h2>
-            <p className="dd-card__sub">Promedio del cuadernillo de cada unidad.</p>
-            <ul className="dd-bars">
-              {porUnidad.map((unidad) => (
-                <Barra
-                  key={unidad.id ?? 'sin'}
-                  etiqueta={unidad.nombre}
-                  detalle={`${unidad.conquistadores} ${unidad.conquistadores === 1 ? 'chico' : 'chicos'}${unidad.consejeros.length ? ' · ' + unidad.consejeros.join(', ') : ' · sin consejero'}`}
-                  valor={unidad.avance_promedio}
-                  color="var(--jc-pino)"
-                  vacio={unidad.con_requisitos === 0}
-                />
-              ))}
-            </ul>
+          <section className="dd-kpis" aria-label="Indicadores del club">
+            <Indicador etiqueta="Conquistadores" valor={totales.conquistadores} Icono={Users} />
+            <Indicador etiqueta="Avance promedio" valor={totales.avance_promedio} sufijo="%" Icono={TrendingUp} />
+            <Indicador etiqueta="Requisitos firmados" valor={totales.requisitos_firmados} Icono={PenLine} />
+            <Indicador etiqueta="Especialidades" valor={totales.especialidades_completadas} Icono={Medal} />
+            <Indicador etiqueta="Consejeros" valor={totales.consejeros} Icono={Compass} />
+            <Indicador etiqueta="Unidades" valor={totales.unidades} Icono={Gem} />
           </section>
 
-          <section className="dd-card" aria-labelledby="dd-clases">
-            <h2 id="dd-clases">Avance por clase</h2>
-            <p className="dd-card__sub">Cada barra con el color de su insignia.</p>
-            <ul className="dd-bars">
-              {porClase.map((clase) => (
-                <Barra
-                  key={clase.id}
-                  etiqueta={clase.nombre}
-                  detalle={`${clase.conquistadores} ${clase.conquistadores === 1 ? 'chico' : 'chicos'}`}
-                  valor={clase.avance_promedio}
-                  color={colorDeClase(clase)}
-                  vacio={clase.con_requisitos === 0}
-                />
-              ))}
-            </ul>
-            {clasesSinRequisitos.length > 0 && (
-              <p className="dd-note">Sin requisitos cargados todavía: {clasesSinRequisitos.join(', ')}.</p>
-            )}
-          </section>
+          <div className="dd-grid">
+            <section className="dd-card jc-ficha" aria-labelledby="dd-unidades">
+              <h2 id="dd-unidades">Avance por unidad</h2>
+              <p className="dd-card__sub">Promedio del cuadernillo de cada unidad.</p>
+              <ul className="dd-bars">
+                {porUnidad.map((unidad) => {
+                  const piedra = piedraDeUnidad(unidad);
+                  return (
+                    <Barra
+                      key={unidad.id ?? 'sin'}
+                      marca={<Piedra unidad={unidad} className="dd-bar__gem" />}
+                      etiqueta={unidad.nombre}
+                      detalle={`${unidad.conquistadores} ${unidad.conquistadores === 1 ? 'chico' : 'chicos'}${unidad.consejeros.length ? ' · ' + unidad.consejeros.join(', ') : ' · sin consejero'}`}
+                      valor={unidad.avance_promedio}
+                      color={piedra.color}
+                      tinta={piedra.tinta}
+                      pista={piedra.pista}
+                      bandera
+                      vacio={unidad.con_requisitos === 0}
+                    />
+                  );
+                })}
+              </ul>
+            </section>
 
-          <section className="dd-card dd-card--wide" aria-labelledby="dd-asistencia">
-            <h2 id="dd-asistencia">Asistencia de los sábados</h2>
-            {asistencia.length === 0 ? (
-              <p className="dd-note">Todavía no se cargó asistencia. Cuando los consejeros o la secretaría la tomen, aparece acá.</p>
-            ) : (
-              <>
-                <p className="dd-card__sub">Porcentaje de presentes. Tocá un sábado para ver el detalle.</p>
-                <div className="dd-cols" role="list">
-                  {asistencia.map((dia, indice) => (
-                    <button
-                      key={dia.fecha}
-                      type="button"
-                      role="listitem"
-                      className={indice === sabado ? 'dd-col is-on' : 'dd-col'}
-                      onClick={() => setSabado(indice)}
-                      aria-pressed={indice === sabado}
-                      aria-label={`${sabadoCorto(dia.fecha)}: ${dia.presentes} de ${dia.registrados} presentes (${dia.porcentaje_presentes}%)`}
-                      title={`${dia.presentes} de ${dia.registrados} presentes`}
-                    >
-                      <small>{dia.porcentaje_presentes}%</small>
-                      <span className="dd-col__track"><span style={{ height: `${Math.max(dia.porcentaje_presentes, 2)}%` }} /></span>
-                      <span className="dd-col__date">{sabadoCorto(dia.fecha)}</span>
-                    </button>
-                  ))}
-                </div>
-                {elegido && (
-                  <div className="dd-detail">
-                    <strong>{sabadoCorto(elegido.fecha)}: {elegido.presentes} de {elegido.registrados} presentes</strong>
-                    <span>De los que vinieron:</span>
-                    <ul>
-                      <li><b>{elegido.puntualidad}%</b> puntuales</li>
-                      <li><b>{elegido.biblia}%</b> con Biblia</li>
-                      <li><b>{elegido.uniforme}%</b> con uniforme</li>
-                      <li><b>{elegido.cuota}%</b> pagaron cuota</li>
-                    </ul>
+            <section className="dd-card jc-ficha" aria-labelledby="dd-clases">
+              <h2 id="dd-clases">Avance por clase</h2>
+              <p className="dd-card__sub">Cada barra con el color de su insignia.</p>
+              <ul className="dd-bars">
+                {porClase.map((clase) => (
+                  <Barra
+                    key={clase.id}
+                    etiqueta={<><i className="dd-bar__dot" style={{ background: colorDeClase(clase) }} aria-hidden="true" />{clase.nombre}</>}
+                    detalle={`${clase.conquistadores} ${clase.conquistadores === 1 ? 'chico' : 'chicos'}`}
+                    valor={clase.avance_promedio}
+                    color={colorDeClase(clase)}
+                    vacio={clase.con_requisitos === 0}
+                  />
+                ))}
+              </ul>
+              {clasesSinRequisitos.length > 0 && (
+                <p className="dd-note">Sin requisitos cargados todavía: {clasesSinRequisitos.join(', ')}.</p>
+              )}
+            </section>
+
+            <section className="dd-card dd-card--wide jc-ficha" aria-labelledby="dd-asistencia">
+              <h2 id="dd-asistencia">Asistencia de los sábados</h2>
+              {asistencia.length === 0 ? (
+                <p className="dd-note">Todavía no se cargó asistencia. Cuando los consejeros o la secretaría la tomen, aparece acá.</p>
+              ) : (
+                <>
+                  <p className="dd-card__sub">Porcentaje de presentes. Tocá un sábado para ver el detalle.</p>
+                  <div className="dd-cols" role="list">
+                    {asistencia.map((dia, indice) => (
+                      <button
+                        key={dia.fecha}
+                        type="button"
+                        role="listitem"
+                        className={indice === sabado ? 'dd-col is-on' : 'dd-col'}
+                        onClick={() => setSabado(indice)}
+                        aria-pressed={indice === sabado}
+                        aria-label={`${sabadoCorto(dia.fecha)}: ${dia.presentes} de ${dia.registrados} presentes (${dia.porcentaje_presentes}%)`}
+                        title={`${dia.presentes} de ${dia.registrados} presentes`}
+                      >
+                        <small>{dia.porcentaje_presentes}%</small>
+                        <span className="dd-col__track"><span className="jc-crece-alto" style={{ height: `${Math.max(dia.porcentaje_presentes, 2)}%` }} /></span>
+                        <span className="dd-col__date">{sabadoCorto(dia.fecha)}</span>
+                      </button>
+                    ))}
                   </div>
-                )}
-              </>
-            )}
-          </section>
+                  {elegido && (
+                    <div className="dd-detail">
+                      <strong>{sabadoCorto(elegido.fecha)}: {elegido.presentes} de {elegido.registrados} presentes</strong>
+                      <span>De los que vinieron:</span>
+                      <ul>
+                        <li><b>{elegido.puntualidad}%</b> puntuales</li>
+                        <li><b>{elegido.biblia}%</b> con Biblia</li>
+                        <li><b>{elegido.uniforme}%</b> con uniforme</li>
+                        <li><b>{elegido.cuota}%</b> pagaron cuota</li>
+                      </ul>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          </div>
         </div>
       </div>
     </AppShell>

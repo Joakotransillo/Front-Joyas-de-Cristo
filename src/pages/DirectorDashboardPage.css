@@ -7,41 +7,49 @@
   padding-right: max(20px, env(safe-area-inset-right, 0px));
 }
 
-.dd-head h1 {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 600;
+.dd-body {
+  position: relative;
 }
 
-.dd-head p {
-  margin: 2px 0 0;
-  color: var(--jc-gris);
+/* Todo el contenido va por encima de las curvas de nivel */
+.dd-body > :not(.jc-curvas) {
+  position: relative;
 }
 
 .dd-alert {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 12px;
   padding: 14px 16px;
+  border: 1px solid #F0D9C2;
   border-radius: 14px;
-  background: #FBEFD9;
-  color: #6B4710;
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+  font-size: 15px;
   text-decoration: none;
 }
 
-.dd-alert span {
+.dd-alert svg {
+  flex: none;
+  color: var(--jc-pino);
+}
+
+.dd-alert__texto {
   flex: 1;
 }
 
 .dd-kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 18px;
+  gap: 12px;
+}
+
+.dd-alert + .dd-kpis {
+  margin-top: 14px;
 }
 
 .dd-kpi {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 14px 16px;
@@ -49,14 +57,24 @@
   background: var(--jc-arena);
 }
 
+.dd-kpi__icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: var(--jc-pino);
+  opacity: 0.55;
+}
+
 .dd-kpi small {
+  padding-right: 24px;
   font-size: 14px;
   color: var(--jc-arena-tinta);
 }
 
 .dd-kpi strong {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--jc-tinta);
   font-variant-numeric: tabular-nums;
 }
@@ -83,7 +101,7 @@
 
 .dd-card__sub,
 .dd-note {
-  margin: 2px 0 14px;
+  margin: 4px 0 16px;
   font-size: 14px;
   color: var(--jc-gris);
 }
@@ -106,8 +124,33 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 48px;
   grid-template-areas: "label value" "track track";
-  gap: 4px 10px;
+  gap: 6px 10px;
   align-items: end;
+}
+
+/* Barra de unidad: con su piedra a la izquierda y una banderita donde llega */
+.dd-bar--marca {
+  grid-template-columns: 34px minmax(0, 1fr) 48px;
+  grid-template-areas: "gem label value" "gem track track";
+  column-gap: 12px;
+  row-gap: 12px;
+}
+
+.dd-bars:has(.dd-bar--marca) {
+  gap: 18px;
+}
+
+.dd-bar__gem {
+  grid-area: gem;
+  align-self: center;
+}
+
+.dd-bar__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  transform: rotate(45deg);
 }
 
 .dd-bar__label {
@@ -117,14 +160,23 @@
   min-width: 0;
 }
 
+.dd-bar:not(.dd-bar--marca) .dd-bar__label {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
 .dd-bar__label span {
-  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
   font-weight: 500;
 }
 
 .dd-bar__label small {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--jc-gris);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -141,16 +193,22 @@
 
 .dd-bar__track {
   grid-area: track;
-  height: 10px;
+  height: 8px;
   border-radius: 999px;
-  background: #EEF0EC;
-  overflow: hidden;
+  background: var(--pista, #E9EDE9);
 }
 
-.dd-bar__track span {
+.dd-bar__track > span {
+  position: relative;
   display: block;
   height: 100%;
   border-radius: 999px;
+}
+
+.dd-bar__flag {
+  position: absolute;
+  top: -13px;
+  right: -2px;
 }
 
 /* Columnas de asistencia */
@@ -159,6 +217,8 @@
   align-items: stretch;
   gap: 8px;
   height: 190px;
+  /* Líneas guía muy suaves, como renglones */
+  background: repeating-linear-gradient(to top, transparent 0 39px, #EEF1EE 39px 40px);
 }
 
 .dd-col {
@@ -178,15 +238,13 @@
   cursor: pointer;
 }
 
-.dd-col:hover,
-.dd-col.is-on {
-  background: var(--jc-fondo);
+.dd-col:hover {
+  background: color-mix(in srgb, var(--jc-fondo) 80%, transparent);
 }
 
 .dd-col small {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--jc-tinta);
+  color: var(--jc-gris);
   font-variant-numeric: tabular-nums;
 }
 
@@ -194,15 +252,28 @@
   display: flex;
   flex: 1;
   align-items: flex-end;
-  width: 60%;
-  max-width: 36px;
+  width: 70%;
+  max-width: 40px;
 }
 
 .dd-col__track span {
   display: block;
   width: 100%;
-  border-radius: 4px 4px 0 0;
-  background: color-mix(in srgb, var(--jc-pino) 55%, #fff);
+  border-radius: 10px 10px 4px 4px;
+  background: var(--jc-salvia-fuerte);
+}
+
+.dd-col.is-on small {
+  font-weight: 600;
+  color: var(--jc-tinta);
+}
+
+.dd-col.is-on .dd-col__date {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--jc-salvia);
+  color: var(--jc-pino);
+  font-weight: 600;
 }
 
 .dd-col.is-on .dd-col__track span {
@@ -303,12 +374,12 @@
     padding: 36px 40px 48px;
   }
 
-  .dd-head h1 {
-    font-size: 34px;
+  .dd-body {
+    padding-top: 22px;
   }
 
   .dd-kpis {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .dd-grid {

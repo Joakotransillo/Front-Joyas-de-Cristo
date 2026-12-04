@@ -70,7 +70,7 @@ export default function AppShell({ perfil, children }) {
       <nav className="shell-tabs" aria-label="Secciones">
         {[...secciones.filter((seccion) => !seccion.barra || seccion.barra.includes(rol)), CONFIGURACION].map(({ to, etiqueta, corta, Icono }) => (
           <NavLink key={to} to={to} className="shell-tabs__link" aria-label={etiqueta}>
-            <Icono size={22} aria-hidden="true" />
+            <span className="shell-tabs__icon" aria-hidden="true"><Icono size={21} /></span>
             <span aria-hidden="true">{corta || etiqueta}</span>
           </NavLink>
         ))}
