@@ -1,0 +1,94 @@
+/* Restablecer la contraseña de otro integrante: confirmación y la temporal para copiar. */
+.rc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--jc-arena, #F3EFE4);
+  color: var(--jc-tinta);
+}
+
+.rc p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.rc__titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rc__fila,
+.rc__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.rc__acciones {
+  justify-content: flex-end;
+}
+
+.rc code {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #fff;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  user-select: all;
+}
+
+.rc__listo {
+  align-self: flex-end;
+}
+
+.rc__error {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #FBEAE5;
+  color: #8E3420;
+}
+
+.rc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--jc-pino);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rc-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.rc-btn--ghost {
+  border: 1.5px solid var(--jc-borde);
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+}
+
+.rc__abrir {
+  align-self: flex-start;
+}
+
+.rc-btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--jc-pino) 40%, transparent);
+  outline-offset: 2px;
+}

@@ -3,7 +3,9 @@ import { Medal, RefreshCw, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import Parche from '../components/Parche';
+import '../components/GrillaEspecialidades.css';
 import { obtenerPerfil } from '../services/authService';
+import { temaDeEspecialidad } from '../styles/temaEspecialidad';
 import './EspecialidadesPage.css';
 import './MedalleroPage.css';
 
@@ -97,11 +99,15 @@ export default function MedalleroPage() {
               </p>
             </div>
           ) : (
-            <ul className="esp-grid">
+            <ul className="esp-parches">
               {parches.map((item) => (
                 <li key={item.id}>
-                  <Link className="esp-item" to={'/especialidades/' + item.id}>
-                    <Parche especialidad={item} />
+                  <Link
+                    className="esp-parches__item"
+                    to={'/especialidades/' + item.id}
+                    style={{ '--cat-tinta': temaDeEspecialidad(item).tinta }}
+                  >
+                    <Parche especialidad={item} tamano={88} />
                     <strong>{item.nombre}</strong>
                     {item.fecha_completado && <small>{fechaCorta(item.fecha_completado)}</small>}
                   </Link>

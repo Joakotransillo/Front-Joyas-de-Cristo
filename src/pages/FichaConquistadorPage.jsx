@@ -5,8 +5,9 @@ import AppShell from '../components/AppShell';
 import EvaluacionModal from '../components/EvaluacionModal';
 import FotoPerfil from '../components/FotoPerfil';
 import Piedra from '../components/Piedra';
+import RestablecerContrasena from '../components/RestablecerContrasena';
 import { obtenerPerfil } from '../services/authService';
-import { obtenerFichaDeConquistador, quitarFirma } from '../services/consejeroService';
+import { obtenerFichaDeConquistador, quitarFirma, restablecerContrasenaDeConquistador } from '../services/consejeroService';
 import { colorDeClase, mezclar } from '../styles/temaClase';
 import './FichaConquistadorPage.css';
 
@@ -222,6 +223,12 @@ export default function FichaConquistadorPage() {
                   ))}
                 </ul>
               )}
+            </section>
+
+            <section className="fc-card fc-card--cuenta" aria-labelledby="fc-cuenta">
+              <h2 id="fc-cuenta">Cuenta</h2>
+              <p className="fc-nota">¿Se olvidó la contraseña? Generale una nueva y pasásela en persona.</p>
+              <RestablecerContrasena nombre={nombreCorto} restablecer={() => restablecerContrasenaDeConquistador(conquistador.id)} />
             </section>
           </div>
 

@@ -40,6 +40,18 @@ export async function obtenerUsuarios() {
   return Array.isArray(data?.usuarios) ? data.usuarios : [];
 }
 
+/** Elimina para siempre a un integrante que ya está dado de baja. */
+export async function eliminarUsuario(id) {
+  const { data } = await api.delete('/director/usuarios/' + encodeURIComponent(id) + '/permanente');
+  return data;
+}
+
+/** Genera una contraseña temporal para un integrante. Devuelve { usuario, contrasena_temporal }. */
+export async function restablecerContrasena(id) {
+  const { data } = await api.post('/director/usuarios/' + encodeURIComponent(id) + '/restablecer-contrasena');
+  return data;
+}
+
 /** cambios: { rol?, unidad_id?, clase_id?, estado? }. Devuelve el usuario actualizado. */
 export async function editarUsuario(id, cambios) {
   const { data } = await api.patch('/director/usuarios/' + encodeURIComponent(id), cambios);
