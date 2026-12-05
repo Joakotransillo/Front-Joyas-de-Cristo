@@ -123,8 +123,30 @@
     height: 100vh;
     height: 100dvh;
     padding: 24px 16px;
-    background: var(--jc-menu);
+    overflow: hidden;
+    isolation: isolate;
+    /* Más oscuro hacia abajo, como el bosque al caer la tarde. */
+    background: linear-gradient(180deg, var(--jc-menu) 0%, color-mix(in srgb, var(--jc-menu) 78%, #000) 100%);
     color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* Decoración: curvas de nivel apenas visibles y el paisaje al pie. Quedan detrás de todo. */
+  .shell-side .shell-side__curvas {
+    z-index: -1;
+    height: 100%;
+    color: #fff;
+    opacity: 0.07;
+  }
+
+  .shell-side__paisaje {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: 240px;
+    pointer-events: none;
   }
 
   .shell-side__brand {
@@ -177,10 +199,16 @@
     background: rgba(255, 255, 255, 0.08);
   }
 
+  /* La sección abierta se ve como una ficha clara, del color de la página. */
   .shell-side__link.active {
-    background: rgba(255, 255, 255, 0.15);
-    color: #fff;
-    font-weight: 500;
+    background: var(--jc-fondo);
+    color: var(--jc-menu);
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  .shell-side__link.active svg {
+    stroke-width: 2.3;
   }
 
   .shell-side__me {
@@ -189,10 +217,12 @@
     gap: 12px;
     margin-top: auto;
     padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.1);
     color: #fff;
     text-decoration: none;
+    backdrop-filter: blur(6px);
     transition: background 0.15s;
   }
 
