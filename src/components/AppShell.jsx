@@ -2,6 +2,7 @@ import { Award, BookOpen, ClipboardList, House, Inbox, Medal, Settings, UserCog,
 import { Link, NavLink, useOutletContext } from 'react-router-dom';
 import brandLogo from '../assets/joyas-de-cristo-logo-256.png';
 import { temaParaPerfil } from '../styles/temaClase';
+import CurvasDeNivel from './CurvasDeNivel';
 import FotoPerfil from './FotoPerfil';
 import './AppShell.css';
 
@@ -23,6 +24,26 @@ const CONFIGURACION = { to: '/configuracion', etiqueta: 'Configuración', corta:
 
 export { iniciales } from './FotoPerfil';
 
+const PINO = 'M15 0L4 18h6L1 32h8L0 46h30l-9-14h8l-9-14h6zM13 46h4v7h-4z';
+const PINOS = [[6, 128, 0.9], [30, 146, 0.6], [196, 120, 1], [222, 140, 0.7]];
+
+// Silueta de montañas y pinos al pie del menú: oscurece el color del menú, así sirve para cualquier clase.
+function PaisajeMenu() {
+  return (
+    <svg className="shell-side__paisaje" viewBox="0 0 248 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <path d="M0 118l38-40 28 22 52-58 50 52 30-22 50 36v112H0z" fill="#000" opacity=".1" />
+      <path d="M118 42l-12 14 7-2 5 6 6-6 7 2z" fill="#fff" opacity=".12" />
+      <path d="M0 160q60-34 124-12t124-8v80H0z" fill="#000" opacity=".12" />
+      <g fill="#000" opacity=".2">
+        {PINOS.map(([x, y, escala]) => (
+          <path key={x} transform={`translate(${x} ${y}) scale(${escala})`} d={PINO} />
+        ))}
+      </g>
+      <path d="M0 196q124-22 248 0v24H0z" fill="#000" opacity=".18" />
+    </svg>
+  );
+}
+
 /**
  * Estructura de las pantallas internas: menú lateral en computadora y barra inferior en celular.
  * Para un conquistador, toda la interfaz toma el color de su clase.
@@ -38,6 +59,8 @@ export default function AppShell({ perfil, children }) {
   return (
     <div className="shell" style={temaParaPerfil(perfil)}>
       <aside className="shell-side">
+        <CurvasDeNivel className="shell-side__curvas" />
+        <PaisajeMenu />
         <Link className="shell-side__brand" to="/dashboard">
           <img src={brandLogo} alt="" width="40" height="40" />
           <span>
