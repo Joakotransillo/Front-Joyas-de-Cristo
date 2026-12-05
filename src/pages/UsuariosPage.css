@@ -281,8 +281,23 @@
   color: #8E3420;
 }
 
-.us-icon {
+.us-row__botones {
   grid-area: edit;
+  display: flex;
+  gap: 6px;
+}
+
+.us-head__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: var(--jc-pino);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.us-icon {
   display: grid;
   place-items: center;
   width: 38px;
@@ -428,6 +443,7 @@
   to { transform: rotate(360deg); }
 }
 
+.us-head__link:focus-visible,
 .us-roles button:focus-visible,
 .us-icon:focus-visible,
 .us-btn:focus-visible,
@@ -459,6 +475,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .us-edit .us-edit__clave,
   .us-edit .us-note,
   .us-edit .us-warn,
   .us-edit .us-error,

@@ -2,30 +2,36 @@ import { useEffect, useMemo, useState } from 'react';
 import { Medal, RefreshCw, Search, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
-import Parche from '../components/Parche';
+import EscenaCategoria from '../components/EscenaCategoria';
+import GrillaEspecialidades from '../components/GrillaEspecialidades';
 import { obtenerPerfil } from '../services/authService';
-import { obtenerEspecialidades } from '../services/especialidadesService';
+import { obtenerCategoriasEspecialidad, obtenerEspecialidades } from '../services/especialidadesService';
+import { temaDeCategoria } from '../styles/temaEspecialidad';
+import { filtrarEspecialidades } from '../utils/buscarEspecialidades';
 import './EspecialidadesPage.css';
 
-// Ignora mayúsculas y tildes al buscar ("nudos" encuentra "Nudos", "aves" encuentra "Áves").
-const normalizar = (texto = '') => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function cantidad(numero, singular, plural) {
+  return `${numero} ${numero === 1 ? singular : plural}`;
+}
 
+/** Especialidades: primero se elige la categoría (como en el manual); el buscador encuentra cualquiera por nombre o código. */
 export default function EspecialidadesPage() {
   const [perfil, setPerfil] = useState(null);
+  const [categorias, setCategorias] = useState([]);
   const [especialidades, setEspecialidades] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
   const [busqueda, setBusqueda] = useState('');
-  const [filtro, setFiltro] = useState('todas');
 
   useEffect(() => {
     let activo = true;
     setCargando(true);
     setError('');
-    Promise.all([obtenerEspecialidades(), obtenerPerfil().catch(() => null)])
-      .then(([lista, usuario]) => {
+    Promise.all([obtenerCategoriasEspecialidad(), obtenerEspecialidades(), obtenerPerfil().catch(() => null)])
+      .then(([listaCategorias, lista, usuario]) => {
         if (!activo) return;
+        setCategorias(listaCategorias);
         setEspecialidades(lista);
         setPerfil(usuario);
       })
@@ -38,21 +44,8 @@ export default function EspecialidadesPage() {
 
   const esConquistador = perfil?.rol === 'CONQUISTADOR';
   const completadas = especialidades.filter((item) => item.completada).length;
-
-  const grupos = useMemo(() => {
-    const texto = normalizar(busqueda.trim());
-    const visibles = especialidades.filter((item) => {
-      if (filtro === 'mias' && !item.completada) return false;
-      if (!texto) return true;
-      return normalizar(item.nombre).includes(texto) || normalizar(item.codigo || '').includes(texto);
-    });
-    const porArea = new Map();
-    for (const item of visibles) {
-      if (!porArea.has(item.categoria)) porArea.set(item.categoria, []);
-      porArea.get(item.categoria).push(item);
-    }
-    return [...porArea.entries()];
-  }, [especialidades, busqueda, filtro]);
+  const buscando = busqueda.trim() !== '';
+  const encontradas = useMemo(() => filtrarEspecialidades(especialidades, { busqueda }), [especialidades, busqueda]);
 
   if (cargando || error) {
     return (
@@ -81,14 +74,15 @@ export default function EspecialidadesPage() {
     <AppShell perfil={perfil}>
       <div className="esp">
         <header className="esp-head">
-          <h1>Especialidades</h1>
-          {esConquistador && (
-            <p>
-              {completadas === 0
+          <p className="esp-head__eyebrow">Especialidades</p>
+          <h1>Elegí una categoría</h1>
+          <p>
+            {esConquistador && especialidades.length > 0
+              ? completadas === 0
                 ? 'Todavía no completaste ninguna. ¡Elegí la primera!'
-                : `Completaste ${completadas} de ${especialidades.length}`}
-            </p>
-          )}
+                : `Completaste ${completadas} de ${especialidades.length}.`
+              : 'Cada categoría tiene sus especialidades, como en el manual.'}
+          </p>
         </header>
 
         <div className="esp-tools">
@@ -97,63 +91,61 @@ export default function EspecialidadesPage() {
             <span className="sr-only">Buscar especialidad</span>
             <input
               type="search"
-              placeholder="Buscar por nombre o código"
+              placeholder="Buscar por nombre o código (EN001)"
               value={busqueda}
               onChange={(event) => setBusqueda(event.target.value)}
             />
-            {busqueda && (
+            {buscando && (
               <button type="button" onClick={() => setBusqueda('')} aria-label="Borrar búsqueda">
                 <X size={16} aria-hidden="true" />
               </button>
             )}
           </label>
-          {esConquistador && (
-            <div className="esp-filter" role="group" aria-label="Mostrar">
-              <button type="button" className={filtro === 'todas' ? 'is-on' : ''} aria-pressed={filtro === 'todas'} onClick={() => setFiltro('todas')}>
-                Todas
-              </button>
-              <button type="button" className={filtro === 'mias' ? 'is-on' : ''} aria-pressed={filtro === 'mias'} onClick={() => setFiltro('mias')}>
-                Mis especialidades
-              </button>
-            </div>
-          )}
         </div>
 
-        {especialidades.length === 0 ? (
+        {buscando ? (
+          encontradas.length === 0 ? (
+            <div className="esp-empty">
+              <Search size={22} aria-hidden="true" />
+              <p>No encontramos especialidades con "{busqueda.trim()}".</p>
+            </div>
+          ) : (
+            <section aria-label="Resultados de la búsqueda">
+              <p className="esp-resultados" role="status">{cantidad(encontradas.length, 'especialidad encontrada', 'especialidades encontradas')}</p>
+              <GrillaEspecialidades especialidades={encontradas} />
+            </section>
+          )
+        ) : categorias.length === 0 ? (
           <div className="esp-empty">
             <Medal size={22} aria-hidden="true" />
-            <p>Todavía no hay especialidades cargadas. Cuando la dirección las suba, las vas a ver acá.</p>
-          </div>
-        ) : grupos.length === 0 ? (
-          <div className="esp-empty">
-            <Search size={22} aria-hidden="true" />
-            <p>
-              {filtro === 'mias' && !busqueda
-                ? 'Todavía no completaste ninguna especialidad.'
-                : `No encontramos especialidades con "${busqueda}".`}
-            </p>
+            <p>Todavía no hay categorías cargadas.</p>
           </div>
         ) : (
-          grupos.map(([area, lista]) => (
-            <section className="esp-area" key={area} aria-labelledby={'area-' + area}>
-              <h2 id={'area-' + area}>
-                {area}
-                <small>{lista.length}</small>
-              </h2>
-              <ul className="esp-grid">
-                {lista.map((item) => (
-                  <li key={item.id}>
-                    <Link className="esp-item" to={'/especialidades/' + item.id}>
-                      <Parche especialidad={item} />
-                      <strong>{item.nombre}</strong>
-                      {item.codigo && <small>{item.codigo}</small>}
-                      <span className="sr-only">{item.completada ? ' (completada)' : ''}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))
+          <ul className="esp-categorias">
+            {categorias.map((categoria) => {
+              const tema = temaDeCategoria(categoria);
+              return (
+                <li key={categoria.id}>
+                  <Link className="esp-categoria" to={'/especialidades/categoria/' + categoria.sigla}>
+                    <span className="esp-categoria__escena">
+                      <EscenaCategoria sigla={categoria.sigla} />
+                      <span className="esp-sigla" style={{ background: tema.color, color: tema.texto }}>{categoria.sigla}</span>
+                    </span>
+                    <span className="esp-categoria__texto">
+                      <strong>{categoria.nombre}</strong>
+                      <small>
+                        {categoria.total === 0
+                          ? 'Próximamente'
+                          : esConquistador && categoria.completadas > 0
+                            ? `${categoria.completadas} de ${categoria.total} completadas`
+                            : cantidad(categoria.total, 'especialidad', 'especialidades')}
+                      </small>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
     </AppShell>

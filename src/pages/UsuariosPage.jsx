@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Pencil, RefreshCw, Search, UserCheck, UserCog, UserX, X } from 'lucide-react';
+import { Check, Pencil, RefreshCw, Search, Stethoscope, UserCheck, UserCog, UserX, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import FotoPerfil from '../components/FotoPerfil';
+import RestablecerContrasena from '../components/RestablecerContrasena';
 import { obtenerPerfil } from '../services/authService';
-import { editarUsuario, obtenerCatalogo, obtenerUsuarios } from '../services/directorService';
+import { editarUsuario, obtenerCatalogo, obtenerUsuarios, restablecerContrasena } from '../services/directorService';
 import { colorDeClase } from '../styles/temaClase';
 import './UsuariosPage.css';
 
@@ -84,9 +86,16 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
           {inactivo && <span className="us-tag us-tag--off">Dado de baja</span>}
         </div>
         {puedeEditar && modo === 'ver' && (
-          <button type="button" className="us-icon" onClick={abrirEdicion} aria-label={'Editar a ' + usuario.nombre_completo}>
-            <Pencil size={17} aria-hidden="true" />
-          </button>
+          <span className="us-row__botones">
+            {usuario.rol === 'CONQUISTADOR' && (
+              <Link className="us-icon" to={'/planillas-medicas/' + usuario.id} aria-label={'Planilla médica de ' + usuario.nombre_completo} title="Planilla médica">
+                <Stethoscope size={17} aria-hidden="true" />
+              </Link>
+            )}
+            <button type="button" className="us-icon" onClick={abrirEdicion} aria-label={'Editar a ' + usuario.nombre_completo}>
+              <Pencil size={17} aria-hidden="true" />
+            </button>
+          </span>
         )}
       </div>
 
@@ -115,6 +124,11 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
             </div>
           )}
           {esUnoMismo && <p className="us-note">No podés cambiar tu propio rol ni darte de baja.</p>}
+          {!esUnoMismo && (
+            <div className="us-edit__clave">
+              <RestablecerContrasena nombre={primerNombre} restablecer={() => restablecerContrasena(usuario.id)} />
+            </div>
+          )}
           {error && <p className="us-error" role="alert">{error}</p>}
           <div className="us-actions">
             {!esUnoMismo && (
@@ -215,6 +229,9 @@ export default function UsuariosPage() {
         <header className="us-head">
           <span className="us-head__eyebrow"><UserCog size={16} aria-hidden="true" />Dirección</span>
           <h1>Usuarios del club</h1>
+          {puedeEditar && (
+            <Link className="us-head__link" to="/planillas-medicas"><Stethoscope size={16} aria-hidden="true" />Planillas médicas</Link>
+          )}
           {!cargando && !error && (
             <p>{usuarios.length - inactivos} activos{inactivos ? ` · ${inactivos} dados de baja` : ''}{!puedeEditar ? ' · solo la dirección puede editar' : ''}</p>
           )}

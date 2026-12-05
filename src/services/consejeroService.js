@@ -12,6 +12,12 @@ export async function obtenerFichaDeConquistador(conquistadorId) {
   return data;
 }
 
+/** Genera una contraseña temporal para un chico de la clase. Devuelve { usuario, contrasena_temporal }. */
+export async function restablecerContrasenaDeConquistador(conquistadorId) {
+  const { data } = await api.post('/consejero/conquistadores/' + encodeURIComponent(conquistadorId) + '/restablecer-contrasena');
+  return data;
+}
+
 /** Quita una firma del cuadernillo puesta por error. */
 export async function quitarFirma(conquistadorId, requisitoId) {
   const { data } = await api.delete(

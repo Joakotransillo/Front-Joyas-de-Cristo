@@ -4,11 +4,14 @@ import RegisterPage from '../pages/RegisterPage';
 import ConfiguracionPage from '../pages/ConfiguracionPage';
 import EspecialidadesPage from '../pages/EspecialidadesPage';
 import EspecialidadDetallePage from '../pages/EspecialidadDetallePage';
+import EspecialidadesCategoriaPage from '../pages/EspecialidadesCategoriaPage';
 import MedalleroPage from '../pages/MedalleroPage';
 import FichaConquistadorPage from '../pages/FichaConquistadorPage';
 import ClasePage from '../pages/ClasePage';
 import SolicitudesPage from '../pages/SolicitudesPage';
 import UsuariosPage from '../pages/UsuariosPage';
+import PlanillasMedicasPage from '../pages/PlanillasMedicasPage';
+import PlanillaMedicaPage from '../pages/PlanillaMedicaPage';
 import AsistenciaPage from '../pages/AsistenciaPage';
 import DashboardPage from '../pages/DashboardPage';
 import CuadernilloPage from '../pages/CuadernilloPage';
@@ -30,6 +33,7 @@ export default function AppRoutes() {
         <Route path="/configuracion" element={<ConfiguracionPage />} />
         <Route path="/perfil" element={<Navigate to="/configuracion" replace />} />
         <Route path="/especialidades" element={<EspecialidadesPage />} />
+        <Route path="/especialidades/categoria/:sigla" element={<EspecialidadesCategoriaPage />} />
         <Route path="/especialidades/:id" element={<EspecialidadDetallePage />} />
         <Route path="/medallero" element={<MedalleroPage />} />
       </Route>
@@ -50,6 +54,12 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR', 'SECRETARIA']} />}>
         <Route path="/solicitudes" element={<SolicitudesPage />} />
         <Route path="/usuarios" element={<UsuariosPage />} />
+      </Route>
+
+      {/* Planillas médicas (datos de salud): solo dirección. */}
+      <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} />}>
+        <Route path="/planillas-medicas" element={<PlanillasMedicasPage />} />
+        <Route path="/planillas-medicas/:id" element={<PlanillaMedicaPage />} />
       </Route>
 
       {/* Asistencia del sábado: consejeros (su unidad), secretaría y dirección. */}
