@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Check, Lock, RefreshCw, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import AppShell from '../components/AppShell';
@@ -6,6 +6,8 @@ import AprobarEspecialidad from '../components/AprobarEspecialidad';
 import Parche from '../components/Parche';
 import { obtenerPerfil } from '../services/authService';
 import { obtenerEspecialidad } from '../services/especialidadesService';
+import { temaDeEspecialidad } from '../styles/temaEspecialidad';
+import { separarIncisos } from '../utils/buscarEspecialidades';
 import './EspecialidadesPage.css';
 import './EspecialidadDetallePage.css';
 
@@ -16,6 +18,46 @@ function fechaCorta(valor) {
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }).format(fecha);
 }
 
+/** Viñetas de un punto o de un inciso; las listas largas (como las de las maestrías) van en columnas. */
+function Vinetas({ items }) {
+  if (items.length === 0) return null;
+  return (
+    <ul className={items.length > 8 ? 'espf-vinetas espf-vinetas--larga' : 'espf-vinetas'}>
+      {items.map((texto, indice) => <li key={indice}>{texto}</li>)}
+    </ul>
+  );
+}
+
+/** Un punto de la ficha: número, texto, viñetas e incisos (a, b, c…). Para consejeros, también el desarrollo. */
+function Punto({ item, conDesarrollo }) {
+  const { texto, vinetas, incisos } = separarIncisos(item.pregunta);
+  return (
+    <li className="espf-punto">
+      <span className="espf-punto__num" aria-hidden="true">{item.numero}</span>
+      <div className="espf-punto__cuerpo">
+        {texto && <p>{texto}</p>}
+        <Vinetas items={vinetas} />
+        {incisos.length > 0 && (
+          <ul className="espf-incisos">
+            {incisos.map((inciso, indice) => (
+              <li key={indice}>
+                <strong>{inciso.letra})</strong> {inciso.texto}
+                <Vinetas items={inciso.vinetas} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {conDesarrollo && (
+          item.desarrollo
+            ? <div className="espd-answer">{item.desarrollo}</div>
+            : <div className="espd-answer espd-answer--empty">Sin desarrollar todavía.</div>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** Ficha de una especialidad con la forma de la hoja del manual: franja de la categoría, parche, datos y puntos. */
 export default function EspecialidadDetallePage() {
   const { id } = useParams();
   const [perfil, setPerfil] = useState(null);
@@ -24,6 +66,15 @@ export default function EspecialidadDetallePage() {
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
   const [vista, setVista] = useState('preguntas');
+
+  // Cuando el director se firma (o se quita) la propia, la ficha lo muestra sin recargar.
+  const alCambiarAprobaciones = useCallback((datos) => {
+    const propia = Array.isArray(datos?.personas) ? datos.personas.find((persona) => persona.es_vos) : null;
+    if (!propia) return;
+    setEspecialidad((actual) => (actual && actual.completada !== propia.aprobada
+      ? { ...actual, completada: propia.aprobada, fecha_completado: propia.fecha_completado }
+      : actual));
+  }, []);
 
   useEffect(() => {
     let activo = true;
@@ -47,12 +98,6 @@ export default function EspecialidadDetallePage() {
     return () => { activo = false; };
   }, [id, intento]);
 
-  const volver = (
-    <Link className="espd-back" to="/especialidades">
-      <ArrowLeft size={18} aria-hidden="true" />Especialidades
-    </Link>
-  );
-
   if (cargando || error || !especialidad) {
     return (
       <AppShell perfil={perfil}>
@@ -66,11 +111,11 @@ export default function EspecialidadDetallePage() {
             <>
               <h1>No pudimos abrir la especialidad</h1>
               <p role="alert">{error}</p>
-              <div className="espd-actions">
+              <div className="esp-acciones">
                 <button type="button" className="esp-button" onClick={() => setIntento((actual) => actual + 1)}>
                   <RefreshCw size={18} aria-hidden="true" />Intentar de nuevo
                 </button>
-                {volver}
+                <Link className="esp-link" to="/especialidades">Ver las categorías</Link>
               </div>
             </>
           )}
@@ -79,79 +124,101 @@ export default function EspecialidadDetallePage() {
     );
   }
 
+  const tema = temaDeEspecialidad(especialidad);
   // El servidor solo manda "desarrollada" a consejeros y dirección.
   const veDesarrollo = typeof especialidad.desarrollada === 'boolean';
   const preguntas = Array.isArray(especialidad.preguntas) ? especialidad.preguntas : [];
-  const esConquistador = perfil?.rol === 'CONQUISTADOR';
-  // Solo el consejero aprueba especialidades, y solo a los chicos de su clase.
-  const esConsejero = perfil?.rol === 'CONSEJERO';
+  // Conquistadores, consejeros y dirección hacen especialidades; la secretaría solo consulta.
+  const haceEspecialidades = ['CONQUISTADOR', 'CONSEJERO', 'DIRECTOR'].includes(perfil?.rol);
+  // El consejero aprueba a los chicos de su clase; la dirección, a los consejeros y a sí misma.
+  const modoAprobar = perfil?.rol === 'CONSEJERO' ? 'consejero' : perfil?.rol === 'DIRECTOR' ? 'director' : null;
+  const destinoVolver = especialidad.categoria_sigla ? '/especialidades/categoria/' + especialidad.categoria_sigla : '/especialidades';
 
   return (
     <AppShell perfil={perfil}>
-      <div className="esp espd">
-        {volver}
+      <div className="esp espd" style={{ '--cat': tema.color, '--cat-texto': tema.texto, '--cat-tinta': tema.tinta }}>
+        <Link className="espd-back" to={destinoVolver}>
+          <ArrowLeft size={18} aria-hidden="true" />{especialidad.categoria || 'Especialidades'}
+        </Link>
 
-        <header className="espd-head">
-          <Parche especialidad={especialidad} tamano={112} />
-          <h1>{especialidad.nombre}</h1>
-          <p>{[especialidad.codigo, especialidad.categoria].filter(Boolean).join(' · ')}</p>
-          {esConquistador && (
-            especialidad.completada ? (
-              <span className="espd-state is-done"><Check size={15} strokeWidth={3} aria-hidden="true" />Completada el {fechaCorta(especialidad.fecha_completado)}</span>
-            ) : (
-              <span className="espd-state">Todavía no la completaste</span>
-            )
-          )}
-        </header>
+        <article className="espf" aria-labelledby="espf-nombre">
+          <div className="espf-franja">
+            <span>{especialidad.categoria}</span>
+            {especialidad.codigo && <span>{especialidad.codigo}</span>}
+          </div>
 
-        {veDesarrollo && (
-          <div className="espd-switch" role="group" aria-label="Qué mostrar">
-            <button type="button" className={vista === 'preguntas' ? 'is-on' : ''} aria-pressed={vista === 'preguntas'} onClick={() => setVista('preguntas')}>
-              Preguntas
-            </button>
-            <button type="button" className={vista === 'desarrollada' ? 'is-on' : ''} aria-pressed={vista === 'desarrollada'} onClick={() => setVista('desarrollada')}>
-              <Lock size={14} aria-hidden="true" />Desarrollada
-            </button>
-            {esConsejero && (
-              <button type="button" className={vista === 'unidad' ? 'is-on' : ''} aria-pressed={vista === 'unidad'} onClick={() => setVista('unidad')}>
-                <Users size={15} aria-hidden="true" />Aprobar
+          <header className="espf-head">
+            <Parche especialidad={especialidad} tamano={108} />
+            <div className="espf-datos">
+              <h1 id="espf-nombre">{especialidad.nombre}</h1>
+              {especialidad.codigo && <p className="espf-codigo">Código {especialidad.codigo}</p>}
+              {(especialidad.nivel || especialidad.anio) && (
+                <p>
+                  {[especialidad.nivel && `Nivel de destreza ${especialidad.nivel}`, especialidad.anio && `Año ${especialidad.anio}`]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              )}
+              {especialidad.institucion && <p>Institución de origen: {especialidad.institucion}</p>}
+              {haceEspecialidades && (
+                especialidad.completada ? (
+                  <span className="espd-state is-done"><Check size={15} strokeWidth={3} aria-hidden="true" />Completada el {fechaCorta(especialidad.fecha_completado)}</span>
+                ) : (
+                  <span className="espd-state">Todavía no la completaste</span>
+                )
+              )}
+            </div>
+          </header>
+
+          {veDesarrollo && (
+            <div className="espd-switch" role="group" aria-label="Qué mostrar">
+              <button type="button" className={vista === 'preguntas' ? 'is-on' : ''} aria-pressed={vista === 'preguntas'} onClick={() => setVista('preguntas')}>
+                Requisitos
               </button>
-            )}
-          </div>
-        )}
+              <button type="button" className={vista === 'desarrollada' ? 'is-on' : ''} aria-pressed={vista === 'desarrollada'} onClick={() => setVista('desarrollada')}>
+                <Lock size={14} aria-hidden="true" />Desarrollada
+              </button>
+              {modoAprobar && (
+                <button type="button" className={vista === 'unidad' ? 'is-on' : ''} aria-pressed={vista === 'unidad'} onClick={() => setVista('unidad')}>
+                  <Users size={15} aria-hidden="true" />Aprobar
+                </button>
+              )}
+            </div>
+          )}
 
-        {vista === 'desarrollada' && veDesarrollo && (
-          <p className="espd-note">
-            <Lock size={15} aria-hidden="true" />
-            {especialidad.desarrollada
-              ? 'Solo consejeros y dirección ven las respuestas.'
-              : 'Esta especialidad todavía no está desarrollada. Las preguntas se muestran sin respuesta.'}
-          </p>
-        )}
-
-        {vista === 'unidad' && esConsejero ? (
-          <AprobarEspecialidad especialidadId={especialidad.id} nombre={especialidad.nombre} />
-        ) : preguntas.length === 0 ? (
-          <div className="esp-empty">
-            <p>Esta especialidad todavía no tiene preguntas cargadas.</p>
-          </div>
-        ) : (
-          <ol className="espd-list">
-            {preguntas.map((item) => (
-              <li key={item.id} className="espd-q">
-                <span className="espd-q__num" aria-hidden="true">{item.numero}</span>
-                <div className="espd-q__body">
-                  <p>{item.pregunta}</p>
-                  {vista === 'desarrollada' && veDesarrollo && (
-                    item.desarrollo
-                      ? <div className="espd-answer">{item.desarrollo}</div>
-                      : <div className="espd-answer espd-answer--empty">Sin desarrollar todavía.</div>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
+          {vista === 'unidad' && modoAprobar ? (
+            <div className="espf-aprobar">
+              <AprobarEspecialidad
+                especialidadId={especialidad.id}
+                nombre={especialidad.nombre}
+                modo={modoAprobar}
+                onCambio={modoAprobar === 'director' ? alCambiarAprobaciones : undefined}
+              />
+            </div>
+          ) : (
+            <section className="espf-requisitos" aria-labelledby="espf-requisitos">
+              <h2 id="espf-requisitos">Requisitos</h2>
+              {especialidad.nota && <p className="espf-nota">{especialidad.nota}</p>}
+              {vista === 'desarrollada' && veDesarrollo && (
+                <p className="espd-note">
+                  <Lock size={15} aria-hidden="true" />
+                  {especialidad.desarrollada
+                    ? 'Solo consejeros y dirección ven las respuestas.'
+                    : 'Esta especialidad todavía no está desarrollada. Los puntos se muestran sin respuesta.'}
+                </p>
+              )}
+              {preguntas.length === 0 ? (
+                <p className="espf-vacio">Esta especialidad todavía no tiene los puntos cargados.</p>
+              ) : (
+                <ol className="espf-puntos">
+                  {preguntas.map((item) => (
+                    <Punto key={item.id} item={item} conDesarrollo={vista === 'desarrollada' && veDesarrollo} />
+                  ))}
+                </ol>
+              )}
+            </section>
+          )}
+        </article>
       </div>
     </AppShell>
   );

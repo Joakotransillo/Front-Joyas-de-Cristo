@@ -198,6 +198,16 @@
   background: var(--jc-blanco);
 }
 
+.fc-card--cuenta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fc-card--cuenta .fc-nota {
+  margin: 0;
+}
+
 .fc-card h2 {
   margin: 0;
   font-size: 18px;
