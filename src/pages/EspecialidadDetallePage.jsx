@@ -18,18 +18,32 @@ function fechaCorta(valor) {
   return new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }).format(fecha);
 }
 
-/** Un punto de la ficha: número, texto e incisos (a, b, c…). Para consejeros, también el desarrollo. */
+/** Viñetas de un punto o de un inciso; las listas largas (como las de las maestrías) van en columnas. */
+function Vinetas({ items }) {
+  if (items.length === 0) return null;
+  return (
+    <ul className={items.length > 8 ? 'espf-vinetas espf-vinetas--larga' : 'espf-vinetas'}>
+      {items.map((texto, indice) => <li key={indice}>{texto}</li>)}
+    </ul>
+  );
+}
+
+/** Un punto de la ficha: número, texto, viñetas e incisos (a, b, c…). Para consejeros, también el desarrollo. */
 function Punto({ item, conDesarrollo }) {
-  const { texto, incisos } = separarIncisos(item.pregunta);
+  const { texto, vinetas, incisos } = separarIncisos(item.pregunta);
   return (
     <li className="espf-punto">
       <span className="espf-punto__num" aria-hidden="true">{item.numero}</span>
       <div className="espf-punto__cuerpo">
-        <p>{texto}</p>
+        {texto && <p>{texto}</p>}
+        <Vinetas items={vinetas} />
         {incisos.length > 0 && (
           <ul className="espf-incisos">
-            {incisos.map((inciso) => (
-              <li key={inciso.letra}><strong>{inciso.letra})</strong> {inciso.texto}</li>
+            {incisos.map((inciso, indice) => (
+              <li key={indice}>
+                <strong>{inciso.letra})</strong> {inciso.texto}
+                <Vinetas items={inciso.vinetas} />
+              </li>
             ))}
           </ul>
         )}
@@ -128,8 +142,14 @@ export default function EspecialidadDetallePage() {
             <div className="espf-datos">
               <h1 id="espf-nombre">{especialidad.nombre}</h1>
               {especialidad.codigo && <p className="espf-codigo">Código {especialidad.codigo}</p>}
-              {especialidad.nivel && <p>Nivel de destreza: {especialidad.nivel}</p>}
-              {especialidad.anio && <p>Año: {especialidad.anio}</p>}
+              {(especialidad.nivel || especialidad.anio) && (
+                <p>
+                  {[especialidad.nivel && `Nivel de destreza ${especialidad.nivel}`, especialidad.anio && `Año ${especialidad.anio}`]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              )}
+              {especialidad.institucion && <p>Institución de origen: {especialidad.institucion}</p>}
               {esConquistador && (
                 especialidad.completada ? (
                   <span className="espd-state is-done"><Check size={15} strokeWidth={3} aria-hidden="true" />Completada el {fechaCorta(especialidad.fecha_completado)}</span>
@@ -163,6 +183,7 @@ export default function EspecialidadDetallePage() {
           ) : (
             <section className="espf-requisitos" aria-labelledby="espf-requisitos">
               <h2 id="espf-requisitos">Requisitos</h2>
+              {especialidad.nota && <p className="espf-nota">{especialidad.nota}</p>}
               {vista === 'desarrollada' && veDesarrollo && (
                 <p className="espd-note">
                   <Lock size={15} aria-hidden="true" />

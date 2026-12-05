@@ -426,6 +426,60 @@ const ESCENAS = {
       <path d="M141 62.5l2 1 2-1" stroke="#4F8A3C" strokeWidth="1.4" />
     </>
   ),
+  ME: (u) => (
+    <>
+      <defs>
+      <linearGradient id={`${u}c`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#24212D" />
+      <stop offset="1" stopColor="#3E3950" />
+      </linearGradient>
+      <radialGradient id={`${u}l`} cx=".62" cy=".55" r=".55">
+      <stop offset="0" stopColor="#FFE9A8" stopOpacity=".35" />
+      <stop offset="1" stopColor="#FFE9A8" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id={`${u}b`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stopColor="#3C7A50" />
+      <stop offset="1" stopColor="#245437" />
+      </linearGradient>
+      </defs>
+      <rect width="168" height="120" fill={`url(#${u}c)`} />
+      <rect width="168" height="120" fill={`url(#${u}l)`} />
+      <g fill="#FFE9A8">
+      <circle cx="18" cy="16" r="1" opacity=".7" />
+      <circle cx="44" cy="8" r=".8" opacity=".5" />
+      <circle cx="150" cy="14" r="1.1" opacity=".7" />
+      <circle cx="160" cy="44" r=".8" opacity=".5" />
+      <circle cx="10" cy="62" r=".8" opacity=".4" />
+      </g>
+      <path d="M-6 18L22-6L110 126L82 140z" fill={`url(#${u}b)`} />
+      <path d="M-2 21L23-1M78 133L106 111" stroke="#1B4029" strokeWidth="1" />
+      <path d="M2 14L25-6M80 128L107 106" stroke="#8FC29E" strokeWidth="1" strokeDasharray="2.5 2" opacity=".7" />
+      <path d="M-1 22L84 130M17 1L104 113" stroke="#8FC29E" strokeWidth="1" strokeDasharray="2.5 2" opacity=".55" />
+      <g stroke="#fff" strokeWidth="1.6">
+      <circle cx="14" cy="22" r="7" fill="#2C78AD" />
+      <circle cx="30" cy="40" r="7" fill="#B23A35" />
+      <circle cx="46" cy="60" r="7" fill="#E0B11E" />
+      <circle cx="62" cy="80" r="7" fill="#6B46A8" />
+      </g>
+      <g fill="#fff" opacity=".85">
+      <path d="M14 18.5l1 2.2 2.4.2-1.8 1.6.6 2.3-2.2-1.3-2.2 1.3.6-2.3-1.8-1.6 2.4-.2z" />
+      <path d="M28 37h4v6h-4z" />
+      <circle cx="46" cy="60" r="2.6" />
+      <path d="M59.5 82.5l2.5-5 2.5 5z" />
+      </g>
+      <ellipse cx="114" cy="98" rx="40" ry="6" fill="#000" opacity=".3" />
+      <ellipse cx="114" cy="66" rx="42" ry="30" fill="#E0B11E" />
+      <ellipse cx="114" cy="66" rx="42" ry="30" fill="none" stroke="#A8800F" strokeWidth="1.2" />
+      <ellipse cx="114" cy="66" rx="35" ry="24" fill="#B23A35" />
+      <ellipse cx="114" cy="66" rx="38.5" ry="27" fill="none" stroke="#FFF3C4" strokeWidth="1" strokeDasharray="2.5 2" opacity=".9" />
+      <path d="M86 58q28-16 56 0" fill="none" stroke="#F4D35E" strokeWidth="3" strokeLinecap="round" opacity=".9" />
+      <path d="M90 80q24 10 48 0" fill="none" stroke="#F4D35E" strokeWidth="3" strokeLinecap="round" opacity=".9" />
+      <path d="M114 54l3.2 6.6 7.2.8-5.4 4.9 1.5 7.1-6.5-3.7-6.5 3.7 1.5-7.1-5.4-4.9 7.2-.8z" fill="#fff" />
+      <path d="M94 66l1.6 3.3 3.6.4-2.7 2.4.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.4 3.6-.4z" fill="#FFF3C4" />
+      <path d="M134 66l1.6 3.3 3.6.4-2.7 2.4.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.4 3.6-.4z" fill="#FFF3C4" />
+      <path d="M86 44q-6 6-6 14M142 44q6 6 6 14" stroke="#FFE9A8" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity=".5" />
+    </>
+  ),
 };
 
 export const SIGLAS_CON_ESCENA = Object.keys(ESCENAS);

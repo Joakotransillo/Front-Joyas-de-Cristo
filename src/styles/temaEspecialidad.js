@@ -1,7 +1,7 @@
-import { Briefcase, Church, CookingPot, FlaskConical, HandHeart, Leaf, Medal, Palette, Sprout, Tent } from 'lucide-react';
+import { Award, Briefcase, Church, CookingPot, FlaskConical, HandHeart, Leaf, Medal, Palette, Sprout, Tent } from 'lucide-react';
 
 // Datos visuales de cada categoría del manual. El nombre y el color vienen del servidor;
-// acá quedan el ícono del parche (mientras no haya foto del parche real) y un color de respaldo.
+// acá quedan el ícono (para las que no tienen foto del parche) y un color de respaldo.
 const CATEGORIAS = {
   AD: { color: '#1F3F7A', Icono: HandHeart },
   HM: { color: '#2C78AD', Icono: Palette },
@@ -11,7 +11,8 @@ const CATEGORIAS = {
   AR: { color: '#2E7D46', Icono: Tent },
   CS: { color: '#6B46A8', Icono: FlaskConical },
   EN: { color: '#5E6670', Icono: Leaf },
-  HD: { color: '#E0B11E', Icono: CookingPot }
+  HD: { color: '#E0B11E', Icono: CookingPot },
+  ME: { color: '#2F2B3A', Icono: Award }
 };
 
 const RESPALDO = { color: '#5E6670', Icono: Medal };

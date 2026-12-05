@@ -226,6 +226,39 @@
   color: var(--cat-tinta);
 }
 
+.espf-vinetas {
+  margin: 4px 0 0;
+  padding: 0 0 0 18px;
+  color: #33473D;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.espf-vinetas li::marker {
+  color: var(--cat-tinta);
+}
+
+.espf-vinetas--larga {
+  columns: 2 260px;
+  column-gap: 28px;
+}
+
+.espf-vinetas--larga li {
+  break-inside: avoid;
+}
+
+.espf-nota {
+  margin: 0 0 6px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--cat);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--cat) 8%, #fff);
+  color: #33473D;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
 .espd-answer {
   padding: 12px 14px;
   border-radius: 10px;
