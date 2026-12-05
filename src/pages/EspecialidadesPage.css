@@ -107,6 +107,12 @@
 }
 
 /* Encabezado de la pantalla de categorías */
+.esp-head__link {
+  color: var(--jc-pino);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 .esp-head__eyebrow {
   margin: 0 0 4px !important;
   color: var(--jc-pino) !important;

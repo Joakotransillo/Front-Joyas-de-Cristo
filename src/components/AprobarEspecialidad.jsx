@@ -3,6 +3,11 @@ import { Check, RefreshCw, Undo2 } from 'lucide-react';
 import { iniciales } from './AppShell';
 import { colorDeClase } from '../styles/temaClase';
 import { aprobarEspecialidad, obtenerEspecialidadEnUnidad, quitarEspecialidad } from '../services/consejeroService';
+import {
+  aprobarEspecialidadDelPersonal,
+  obtenerEspecialidadDelPersonal,
+  quitarEspecialidadDelPersonal
+} from '../services/directorService';
 import './AprobarEspecialidad.css';
 
 function fechaCorta(valor) {
@@ -13,12 +18,48 @@ function fechaCorta(valor) {
 }
 
 const mensajeError = (error, alternativo) => error?.response?.data?.mensaje || alternativo;
+const primerNombre = (nombre) => String(nombre || '').split(/\s+/)[0];
+
+// El consejero firma a los conquistadores de su clase; la dirección, a los consejeros y a sí misma.
+const MODOS = {
+  consejero: {
+    cargar: obtenerEspecialidadEnUnidad,
+    aprobar: aprobarEspecialidad,
+    quitar: quitarEspecialidad,
+    lista: (datos) => datos.conquistadores,
+    titulo: (datos) => 'Clase ' + (datos.clase?.nombre || ''),
+    color: (datos) => colorDeClase(datos.clase),
+    detalle: (item) => (item.unidad ? 'Unidad ' + item.unidad.nombre : 'Sin unidad'),
+    cantidad: (n) => (n === 1 ? '1 conquistador' : `${n} conquistadores`),
+    cargando: 'Cargando tu clase...',
+    errorCarga: 'No pudimos cargar tu clase. Revisá la conexión e intentá de nuevo.',
+    vacio: 'Tu clase todavía no tiene conquistadores.'
+  },
+  director: {
+    cargar: obtenerEspecialidadDelPersonal,
+    aprobar: aprobarEspecialidadDelPersonal,
+    quitar: quitarEspecialidadDelPersonal,
+    lista: (datos) => datos.personas,
+    titulo: () => 'Consejeros y dirección',
+    color: (datos, item) => colorDeClase(item.clase),
+    detalle: (item) => (item.es_vos
+      ? 'Vos · Dirección'
+      : item.clase ? 'Consejero · Clase ' + item.clase.nombre : 'Consejero'),
+    cantidad: (n) => (n === 1 ? '1 persona' : `${n} personas`),
+    cargando: 'Cargando a los consejeros...',
+    errorCarga: 'No pudimos cargar a los consejeros. Revisá la conexión e intentá de nuevo.',
+    vacio: 'Todavía no hay consejeros activos.'
+  }
+};
 
 /**
- * Para el consejero: los conquistadores de su clase con esta especialidad.
+ * Lista de quienes puede firmar quien aprueba, con esta especialidad.
  * Tilda a los que la terminaron y la aprueba a todos juntos; también puede deshacer.
+ * modo: 'consejero' (sus conquistadores) o 'director' (los consejeros y él mismo).
+ * onCambio recibe los datos cada vez que se cargan, para que la ficha refleje la firma propia.
  */
-export default function AprobarEspecialidad({ especialidadId, nombre }) {
+export default function AprobarEspecialidad({ especialidadId, nombre, modo = 'consejero', onCambio }) {
+  const config = MODOS[modo] || MODOS.consejero;
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState('');
@@ -31,13 +72,15 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
     if (!silencioso) setCargando(true);
     setErrorCarga('');
     try {
-      setDatos(await obtenerEspecialidadEnUnidad(especialidadId));
+      const nuevos = await config.cargar(especialidadId);
+      setDatos(nuevos);
+      onCambio?.(nuevos);
     } catch (error) {
-      setErrorCarga(mensajeError(error, 'No pudimos cargar tu clase. Revisá la conexión e intentá de nuevo.'));
+      setErrorCarga(mensajeError(error, config.errorCarga));
     } finally {
       setCargando(false);
     }
-  }, [especialidadId]);
+  }, [especialidadId, config, onCambio]);
 
   useEffect(() => {
     setElegidos(new Set());
@@ -60,13 +103,9 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
     setGuardando(true);
     setAviso({ tipo: '', texto: '' });
     try {
-      const respuesta = await aprobarEspecialidad(especialidadId, [...elegidos]);
-      const cantidad = respuesta.aprobadas;
+      const respuesta = await config.aprobar(especialidadId, [...elegidos]);
       setElegidos(new Set());
-      setAviso({
-        tipo: 'ok',
-        texto: cantidad === 1 ? `Aprobaste ${nombre} a 1 conquistador.` : `Aprobaste ${nombre} a ${cantidad} conquistadores.`
-      });
+      setAviso({ tipo: 'ok', texto: `Aprobaste ${nombre} a ${config.cantidad(respuesta.aprobadas)}.` });
       await cargar({ silencioso: true });
     } catch (error) {
       setAviso({ tipo: 'error', texto: mensajeError(error, 'No pudimos guardar la aprobación. Intentá de nuevo.') });
@@ -75,12 +114,15 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
     }
   };
 
-  const deshacer = async (conquistador) => {
-    setQuitando(conquistador.id);
+  const deshacer = async (persona) => {
+    setQuitando(persona.id);
     setAviso({ tipo: '', texto: '' });
     try {
-      await quitarEspecialidad(especialidadId, conquistador.id);
-      setAviso({ tipo: 'ok', texto: `Quitaste la aprobación de ${conquistador.nombre_completo.split(/\s+/)[0]}.` });
+      await config.quitar(especialidadId, persona.id);
+      setAviso({
+        tipo: 'ok',
+        texto: persona.es_vos ? 'Quitaste tu aprobación.' : `Quitaste la aprobación de ${primerNombre(persona.nombre_completo)}.`
+      });
       await cargar({ silencioso: true });
     } catch (error) {
       setAviso({ tipo: 'error', texto: mensajeError(error, 'No pudimos quitar la aprobación. Intentá de nuevo.') });
@@ -93,7 +135,7 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
     return (
       <div className="apr apr--state" role="status">
         <span className="esp-spinner" aria-hidden="true" />
-        <p>Cargando tu clase...</p>
+        <p>{config.cargando}</p>
       </div>
     );
   }
@@ -101,7 +143,7 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
   if (errorCarga || !datos) {
     return (
       <div className="apr apr--state">
-        <p role="alert">{errorCarga || 'No pudimos cargar tu clase.'}</p>
+        <p role="alert">{errorCarga || config.errorCarga}</p>
         <button type="button" className="esp-button" onClick={() => cargar()}>
           <RefreshCw size={18} aria-hidden="true" />Intentar de nuevo
         </button>
@@ -109,13 +151,13 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
     );
   }
 
-  const conquistadores = Array.isArray(datos.conquistadores) ? datos.conquistadores : [];
-  const aprobados = conquistadores.filter((item) => item.aprobada).length;
+  const personas = Array.isArray(config.lista(datos)) ? config.lista(datos) : [];
+  const aprobados = personas.filter((item) => item.aprobada).length;
 
-  if (conquistadores.length === 0) {
+  if (personas.length === 0) {
     return (
       <div className="esp-empty">
-        <p>Tu clase todavía no tiene conquistadores.</p>
+        <p>{config.vacio}</p>
       </div>
     );
   }
@@ -123,23 +165,22 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
   return (
     <section className="apr" aria-labelledby="apr-titulo">
       <div className="apr-head">
-        <h2 id="apr-titulo">Clase {datos.clase?.nombre}</h2>
-        <span>{aprobados} de {conquistadores.length} la tienen</span>
+        <h2 id="apr-titulo">{config.titulo(datos)}</h2>
+        <span>{aprobados} de {personas.length} la tienen</span>
       </div>
 
       <ul className="apr-list">
-        {conquistadores.map((item) => {
-          const color = colorDeClase(datos.clase);
+        {personas.map((item) => {
           const elegido = elegidos.has(item.id);
           const contenido = (
             <>
-              <span className="apr-avatar" style={{ '--clase': color }} aria-hidden="true">{iniciales(item.nombre_completo)}</span>
+              <span className="apr-avatar" style={{ '--clase': config.color(datos, item) }} aria-hidden="true">{iniciales(item.nombre_completo)}</span>
               <span className="apr-who">
-                <strong>{item.nombre_completo}</strong>
+                <strong>{item.nombre_completo}{item.es_vos && <em className="apr-vos">Vos</em>}</strong>
                 <small>
                   {item.aprobada
                     ? ['Aprobada el ' + fechaCorta(item.fecha_completado), item.evaluador_nombre && 'por ' + item.evaluador_nombre].filter(Boolean).join(' ')
-                    : (item.unidad ? 'Unidad ' + item.unidad.nombre : 'Sin unidad')}
+                    : config.detalle(item)}
                 </small>
               </span>
             </>
@@ -155,7 +196,7 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
                   className="apr-undo"
                   onClick={() => deshacer(item)}
                   disabled={quitando !== null || guardando}
-                  aria-label={'Quitar la aprobación de ' + item.nombre_completo}
+                  aria-label={item.es_vos ? 'Quitar tu aprobación' : 'Quitar la aprobación de ' + item.nombre_completo}
                 >
                   <Undo2 size={16} aria-hidden="true" />{quitando === item.id ? 'Quitando...' : 'Quitar'}
                 </button>
@@ -181,13 +222,13 @@ export default function AprobarEspecialidad({ especialidadId, nombre }) {
         </p>
       )}
 
-      {aprobados < conquistadores.length && (
+      {aprobados < personas.length && (
         <button type="button" className="esp-button apr-submit" onClick={aprobar} disabled={elegidos.size === 0 || guardando}>
           {guardando
             ? 'Guardando...'
             : elegidos.size === 0
               ? 'Tildá a quienes la terminaron'
-              : elegidos.size === 1 ? 'Aprobar a 1 conquistador' : `Aprobar a ${elegidos.size} conquistadores`}
+              : 'Aprobar a ' + config.cantidad(elegidos.size)}
         </button>
       )}
     </section>

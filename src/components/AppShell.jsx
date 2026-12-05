@@ -19,7 +19,8 @@ const SECCIONES = [
   { to: '/cuadernillo', etiqueta: 'Cuadernillo', Icono: BookOpen, roles: ['CONQUISTADOR'] },
   // En la barra del celular solo para quienes la usan a diario (entran hasta 5 secciones).
   { to: '/especialidades', etiqueta: 'Especialidades', Icono: Medal, barra: ['CONQUISTADOR', 'CONSEJERO'] },
-  { to: '/medallero', etiqueta: 'Medallero', Icono: Award, roles: ['CONQUISTADOR'] }
+  // Consejeros y dirección también hacen especialidades; en el celular llegan desde Especialidades.
+  { to: '/medallero', etiqueta: 'Medallero', Icono: Award, roles: ['CONQUISTADOR', 'CONSEJERO', 'DIRECTOR'], barra: ['CONQUISTADOR'] }
 ];
 // En la barra del celular se usa la etiqueta corta para que entren las cinco secciones.
 const CONFIGURACION = { to: '/configuracion', etiqueta: 'Configuración', corta: 'Ajustes', Icono: Settings };

@@ -42,7 +42,8 @@ export default function EspecialidadesPage() {
     return () => { activo = false; };
   }, [intento]);
 
-  const esConquistador = perfil?.rol === 'CONQUISTADOR';
+  // Conquistadores, consejeros y dirección hacen especialidades; la secretaría solo consulta.
+  const haceEspecialidades = ['CONQUISTADOR', 'CONSEJERO', 'DIRECTOR'].includes(perfil?.rol);
   const completadas = especialidades.filter((item) => item.completada).length;
   const buscando = busqueda.trim() !== '';
   const encontradas = useMemo(() => filtrarEspecialidades(especialidades, { busqueda }), [especialidades, busqueda]);
@@ -77,11 +78,15 @@ export default function EspecialidadesPage() {
           <p className="esp-head__eyebrow">Especialidades</p>
           <h1>Elegí una categoría</h1>
           <p>
-            {esConquistador && especialidades.length > 0
+            {haceEspecialidades && especialidades.length > 0
               ? completadas === 0
                 ? 'Todavía no completaste ninguna. ¡Elegí la primera!'
                 : `Completaste ${completadas} de ${especialidades.length}.`
               : 'Cada categoría tiene sus especialidades, como en el manual.'}
+            {/* Los conquistadores tienen el medallero en la barra; consejeros y dirección, acá. */}
+            {haceEspecialidades && perfil?.rol !== 'CONQUISTADOR' && (
+              <> <Link className="esp-head__link" to="/medallero">Ver tu medallero</Link></>
+            )}
           </p>
         </header>
 
@@ -136,7 +141,7 @@ export default function EspecialidadesPage() {
                       <small>
                         {categoria.total === 0
                           ? 'Próximamente'
-                          : esConquistador && categoria.completadas > 0
+                          : haceEspecialidades && categoria.completadas > 0
                             ? `${categoria.completadas} de ${categoria.total} completadas`
                             : cantidad(categoria.total, 'especialidad', 'especialidades')}
                       </small>
