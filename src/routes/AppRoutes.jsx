@@ -12,6 +12,7 @@ import SolicitudesPage from '../pages/SolicitudesPage';
 import UsuariosPage from '../pages/UsuariosPage';
 import PlanillasMedicasPage from '../pages/PlanillasMedicasPage';
 import PlanillaMedicaPage from '../pages/PlanillaMedicaPage';
+import TesoreriaPage from '../pages/TesoreriaPage';
 import AsistenciaPage from '../pages/AsistenciaPage';
 import DashboardPage from '../pages/DashboardPage';
 import CuadernilloPage from '../pages/CuadernilloPage';
@@ -60,6 +61,8 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} />}>
         <Route path="/planillas-medicas" element={<PlanillasMedicasPage />} />
         <Route path="/planillas-medicas/:id" element={<PlanillaMedicaPage />} />
+        {/* Tesorería del club: también solo dirección. */}
+        <Route path="/tesoreria" element={<TesoreriaPage />} />
       </Route>
 
       {/* Asistencia del sábado: consejeros (su unidad), secretaría y dirección. */}

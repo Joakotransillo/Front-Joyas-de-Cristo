@@ -44,8 +44,21 @@
   gap: 12px;
 }
 
-.dd-alert + .dd-kpis {
+.dd-alert + .dd-kpis,
+.dd-alert + .dd-alert {
   margin-top: 14px;
+}
+
+.dd-alert--caja {
+  border-color: var(--jc-borde);
+}
+
+.dd-alert--caja b {
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-caja--negativa {
+  color: #8E3420;
 }
 
 .dd-kpi {

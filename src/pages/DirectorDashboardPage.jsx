@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, Compass, Gem, Medal, PenLine, RefreshCw, TrendingUp, Users } from 'lucide-react';
+import { ChevronRight, Compass, Gem, Medal, PenLine, RefreshCw, TrendingUp, Users, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import CurvasDeNivel from '../components/CurvasDeNivel';
@@ -9,8 +9,10 @@ import useContador from '../hooks/useContador';
 import useMomentoDelDia from '../hooks/useMomentoDelDia';
 import { obtenerPerfil } from '../services/authService';
 import { obtenerMetricas } from '../services/directorService';
+import { obtenerTesoreria } from '../services/tesoreriaService';
 import { colorDeClase } from '../styles/temaClase';
 import { piedraDeUnidad } from '../styles/temaUnidad';
+import { pesos } from '../utils/tesoreria';
 import './DirectorDashboardPage.css';
 
 function sabadoCorto(texto) {
@@ -73,6 +75,7 @@ export default function DirectorDashboardPage() {
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
   const [sabado, setSabado] = useState(null);
+  const [caja, setCaja] = useState(null);
 
   useEffect(() => {
     let activo = true;
@@ -91,6 +94,17 @@ export default function DirectorDashboardPage() {
       .finally(() => { if (activo) setCargando(false); });
     return () => { activo = false; };
   }, [intento]);
+
+  // La caja del club es solo de la dirección (la secretaría también usa este inicio).
+  const esDirector = perfil?.rol === 'DIRECTOR';
+  useEffect(() => {
+    if (!esDirector) return undefined;
+    let activo = true;
+    obtenerTesoreria()
+      .then((tesoreria) => { if (activo) setCaja(tesoreria.saldo); })
+      .catch(() => {});
+    return () => { activo = false; };
+  }, [esDirector, intento]);
 
   if (cargando || error || !datos) {
     return (
@@ -133,6 +147,16 @@ export default function DirectorDashboardPage() {
               <span className="jc-latido" aria-hidden="true" />
               <span className="dd-alert__texto">
                 Tenés <b>{totales.solicitudes_pendientes}</b> {totales.solicitudes_pendientes === 1 ? 'solicitud' : 'solicitudes'} de cuenta para revisar
+              </span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
+          )}
+
+          {esDirector && caja !== null && (
+            <Link className="dd-alert dd-alert--caja jc-ficha" to="/tesoreria">
+              <Wallet size={20} aria-hidden="true" />
+              <span className="dd-alert__texto">
+                Caja del club: <b className={caja < 0 ? 'dd-caja--negativa' : undefined}>{pesos(caja)}</b>
               </span>
               <ChevronRight size={18} aria-hidden="true" />
             </Link>
