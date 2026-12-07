@@ -16,7 +16,8 @@ const ROLES = [
 ];
 const nombreRol = (valor) => ROLES.find((rol) => rol.valor === valor)?.nombre || valor;
 
-// Permisos que la dirección le da a un consejero. Cada uno lo tiene un solo consejero a la vez.
+// Permisos que la dirección le da a un consejero. Cada uno lo tiene un solo consejero a la vez,
+// y secretario y tesorero son personas distintas.
 const PERMISOS = [
   {
     campo: 'es_secretario',
@@ -167,21 +168,27 @@ function Fila({ usuario, catalogo, puedeEditar, puedeVerPlanillas, titulares, es
           )}
           {rol === 'CONSEJERO' && !inactivo && PERMISOS.map(({ campo, titulo, ayuda }) => {
             const anterior = titulares[campo];
+            // Si ya tiene el otro permiso, este queda bloqueado: tienen que ser personas distintas.
+            const otro = PERMISOS.find((permiso) => permiso.campo !== campo && permisos[permiso.campo]);
             return (
-              <label key={campo} className="us-permiso">
+              <label key={campo} className={otro ? 'us-permiso is-off' : 'us-permiso'}>
                 <input
                   type="checkbox"
                   checked={permisos[campo]}
                   onChange={(event) => setPermisos((actuales) => ({ ...actuales, [campo]: event.target.checked }))}
-                  disabled={guardando}
+                  disabled={guardando || Boolean(otro)}
                 />
                 <span>
                   <strong>{titulo}</strong>
                   <small>
-                    {ayuda}
-                    {anterior && anterior.id !== usuario.id
-                      ? ` Lo tiene uno solo: si se lo das, ${anterior.nombre_completo} deja de serlo.`
-                      : ' Lo tiene un solo consejero a la vez.'}
+                    {otro
+                      ? `Ya es el ${otro.nombre}: el secretario y el tesorero tienen que ser personas distintas.`
+                      : <>
+                          {ayuda}
+                          {anterior && anterior.id !== usuario.id
+                            ? ` Lo tiene uno solo: si se lo das, ${anterior.nombre_completo} deja de serlo.`
+                            : ' Lo tiene un solo consejero a la vez.'}
+                        </>}
                   </small>
                 </span>
               </label>
