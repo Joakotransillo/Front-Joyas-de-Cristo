@@ -115,6 +115,19 @@
   color: var(--jc-gris);
 }
 
+/* Marca la fila propia en la lista de la dirección. */
+.apr-vos {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--jc-pino);
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  vertical-align: 2px;
+}
+
 .apr-row.is-done .apr-who small {
   color: var(--jc-pino);
 }

@@ -46,7 +46,8 @@ export default function EspecialidadesCategoriaPage() {
     return () => { activo = false; };
   }, [sigla, intento]);
 
-  const esConquistador = perfil?.rol === 'CONQUISTADOR';
+  // Conquistadores, consejeros y dirección hacen especialidades; la secretaría solo consulta.
+  const haceEspecialidades = ['CONQUISTADOR', 'CONSEJERO', 'DIRECTOR'].includes(perfil?.rol);
   const visibles = useMemo(
     () => filtrarEspecialidades(especialidades, { busqueda, soloMias }),
     [especialidades, busqueda, soloMias]
@@ -102,7 +103,7 @@ export default function EspecialidadesCategoriaPage() {
             <p>
               {especialidades.length === 0
                 ? 'Todavía no hay especialidades cargadas.'
-                : esConquistador
+                : haceEspecialidades
                   ? `${completadas} de ${especialidades.length} completadas · ordenadas por código`
                   : `${especialidades.length} ${especialidades.length === 1 ? 'especialidad' : 'especialidades'} · ordenadas por código`}
             </p>
@@ -131,7 +132,7 @@ export default function EspecialidadesCategoriaPage() {
                     </button>
                   )}
                 </label>
-                {esConquistador && (
+                {haceEspecialidades && (
                   <div className="esp-filter" role="group" aria-label="Mostrar">
                     <button type="button" className={soloMias ? '' : 'is-on'} aria-pressed={!soloMias} onClick={() => setSoloMias(false)}>
                       Todas

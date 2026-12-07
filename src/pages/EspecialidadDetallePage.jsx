@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Check, Lock, RefreshCw, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import AppShell from '../components/AppShell';
@@ -67,6 +67,15 @@ export default function EspecialidadDetallePage() {
   const [intento, setIntento] = useState(0);
   const [vista, setVista] = useState('preguntas');
 
+  // Cuando el director se firma (o se quita) la propia, la ficha lo muestra sin recargar.
+  const alCambiarAprobaciones = useCallback((datos) => {
+    const propia = Array.isArray(datos?.personas) ? datos.personas.find((persona) => persona.es_vos) : null;
+    if (!propia) return;
+    setEspecialidad((actual) => (actual && actual.completada !== propia.aprobada
+      ? { ...actual, completada: propia.aprobada, fecha_completado: propia.fecha_completado }
+      : actual));
+  }, []);
+
   useEffect(() => {
     let activo = true;
     setCargando(true);
@@ -119,9 +128,10 @@ export default function EspecialidadDetallePage() {
   // El servidor solo manda "desarrollada" a consejeros y dirección.
   const veDesarrollo = typeof especialidad.desarrollada === 'boolean';
   const preguntas = Array.isArray(especialidad.preguntas) ? especialidad.preguntas : [];
-  const esConquistador = perfil?.rol === 'CONQUISTADOR';
-  // Solo el consejero aprueba especialidades, y solo a los chicos de su clase.
-  const esConsejero = perfil?.rol === 'CONSEJERO';
+  // Conquistadores, consejeros y dirección hacen especialidades; la secretaría solo consulta.
+  const haceEspecialidades = ['CONQUISTADOR', 'CONSEJERO', 'DIRECTOR'].includes(perfil?.rol);
+  // El consejero aprueba a los chicos de su clase; la dirección, a los consejeros y a sí misma.
+  const modoAprobar = perfil?.rol === 'CONSEJERO' ? 'consejero' : perfil?.rol === 'DIRECTOR' ? 'director' : null;
   const destinoVolver = especialidad.categoria_sigla ? '/especialidades/categoria/' + especialidad.categoria_sigla : '/especialidades';
 
   return (
@@ -150,7 +160,7 @@ export default function EspecialidadDetallePage() {
                 </p>
               )}
               {especialidad.institucion && <p>Institución de origen: {especialidad.institucion}</p>}
-              {esConquistador && (
+              {haceEspecialidades && (
                 especialidad.completada ? (
                   <span className="espd-state is-done"><Check size={15} strokeWidth={3} aria-hidden="true" />Completada el {fechaCorta(especialidad.fecha_completado)}</span>
                 ) : (
@@ -168,7 +178,7 @@ export default function EspecialidadDetallePage() {
               <button type="button" className={vista === 'desarrollada' ? 'is-on' : ''} aria-pressed={vista === 'desarrollada'} onClick={() => setVista('desarrollada')}>
                 <Lock size={14} aria-hidden="true" />Desarrollada
               </button>
-              {esConsejero && (
+              {modoAprobar && (
                 <button type="button" className={vista === 'unidad' ? 'is-on' : ''} aria-pressed={vista === 'unidad'} onClick={() => setVista('unidad')}>
                   <Users size={15} aria-hidden="true" />Aprobar
                 </button>
@@ -176,9 +186,14 @@ export default function EspecialidadDetallePage() {
             </div>
           )}
 
-          {vista === 'unidad' && esConsejero ? (
+          {vista === 'unidad' && modoAprobar ? (
             <div className="espf-aprobar">
-              <AprobarEspecialidad especialidadId={especialidad.id} nombre={especialidad.nombre} />
+              <AprobarEspecialidad
+                especialidadId={especialidad.id}
+                nombre={especialidad.nombre}
+                modo={modoAprobar}
+                onCambio={modoAprobar === 'director' ? alCambiarAprobaciones : undefined}
+              />
             </div>
           ) : (
             <section className="espf-requisitos" aria-labelledby="espf-requisitos">

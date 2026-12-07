@@ -57,3 +57,26 @@ export async function editarUsuario(id, cambios) {
   const { data } = await api.patch('/director/usuarios/' + encodeURIComponent(id), cambios);
   return data.usuario;
 }
+
+/** Consejeros activos y el propio director, y quiénes tienen aprobada una especialidad. La dirección les firma a ellos. */
+export async function obtenerEspecialidadDelPersonal(especialidadId) {
+  const { data } = await api.get('/director/especialidades/' + encodeURIComponent(especialidadId));
+  return data;
+}
+
+/** Aprueba una especialidad a consejeros o al propio director. */
+export async function aprobarEspecialidadDelPersonal(especialidadId, usuariosIds) {
+  const { data } = await api.post('/director/especialidades/evaluar', {
+    especialidad_id: Number(especialidadId),
+    usuarios_ids: usuariosIds
+  });
+  return data;
+}
+
+/** Deshace la aprobación de una especialidad a un consejero o al propio director. */
+export async function quitarEspecialidadDelPersonal(especialidadId, usuarioId) {
+  const { data } = await api.delete(
+    '/director/especialidades/' + encodeURIComponent(especialidadId) + '/usuarios/' + encodeURIComponent(usuarioId)
+  );
+  return data;
+}
