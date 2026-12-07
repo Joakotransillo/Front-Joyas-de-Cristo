@@ -5,6 +5,7 @@ import AppShell from '../components/AppShell';
 import CurvasDeNivel from '../components/CurvasDeNivel';
 import EscenaEncabezado from '../components/EscenaEncabezado';
 import FotoPerfil from '../components/FotoPerfil';
+import ProximoEvento from '../components/ProximoEvento';
 import useContador from '../hooks/useContador';
 import useMomentoDelDia from '../hooks/useMomentoDelDia';
 import { obtenerPerfil } from '../services/authService';
@@ -144,6 +145,8 @@ export default function InicioConsejeroPage() {
               </Link>
             )}
           </section>
+
+          <ProximoEvento />
 
           <section className="ic-kpis" aria-label="Cómo va tu clase">
             <Indicador etiqueta="Avance promedio" valor={promedio} sufijo="%" Icono={TrendingUp} />

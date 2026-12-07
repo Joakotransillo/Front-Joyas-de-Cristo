@@ -1,0 +1,66 @@
+/* Tarjeta "Próximo evento" del inicio de consejeros y dirección. */
+.pe {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--jc-borde);
+  border-left: 4px solid var(--jc-fogata);
+  border-radius: 14px;
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.pe:hover {
+  border-color: var(--jc-pino);
+  border-left-color: var(--jc-fogata);
+}
+
+.pe:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--jc-pino) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.pe__icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #FCEBDC;
+  color: #A4541A;
+}
+
+.pe__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pe__texto small {
+  color: var(--jc-gris);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pe__texto strong {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pe__texto span {
+  color: var(--jc-gris);
+  font-size: 14px;
+}
+
+.pe__ir {
+  flex: none;
+  color: var(--jc-gris);
+}
