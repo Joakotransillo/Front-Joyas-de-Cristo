@@ -475,6 +475,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .us-edit .us-edit__clave,
   .us-edit .us-note,
   .us-edit .us-warn,
   .us-edit .us-error,

@@ -3,8 +3,9 @@ import { Check, Pencil, RefreshCw, Search, Stethoscope, UserCheck, UserCog, User
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import FotoPerfil from '../components/FotoPerfil';
+import RestablecerContrasena from '../components/RestablecerContrasena';
 import { obtenerPerfil } from '../services/authService';
-import { editarUsuario, obtenerCatalogo, obtenerUsuarios } from '../services/directorService';
+import { editarUsuario, obtenerCatalogo, obtenerUsuarios, restablecerContrasena } from '../services/directorService';
 import { colorDeClase } from '../styles/temaClase';
 import './UsuariosPage.css';
 
@@ -123,6 +124,11 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
             </div>
           )}
           {esUnoMismo && <p className="us-note">No podés cambiar tu propio rol ni darte de baja.</p>}
+          {!esUnoMismo && (
+            <div className="us-edit__clave">
+              <RestablecerContrasena nombre={primerNombre} restablecer={() => restablecerContrasena(usuario.id)} />
+            </div>
+          )}
           {error && <p className="us-error" role="alert">{error}</p>}
           <div className="us-actions">
             {!esUnoMismo && (
