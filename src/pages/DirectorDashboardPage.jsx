@@ -96,16 +96,17 @@ export default function DirectorDashboardPage() {
     return () => { activo = false; };
   }, [intento]);
 
-  // La caja del club es solo de la dirección (la secretaría también usa este inicio).
+  // La caja del club la ven la dirección y el secretario (que llega a este resumen desde su menú).
   const esDirector = perfil?.rol === 'DIRECTOR';
+  const veLaCaja = esDirector || perfil?.es_secretario === true;
   useEffect(() => {
-    if (!esDirector) return undefined;
+    if (!veLaCaja) return undefined;
     let activo = true;
     obtenerTesoreria()
       .then((tesoreria) => { if (activo) setCaja(tesoreria.saldo); })
       .catch(() => {});
     return () => { activo = false; };
-  }, [esDirector, intento]);
+  }, [veLaCaja, intento]);
 
   if (cargando || error || !datos) {
     return (
@@ -153,7 +154,7 @@ export default function DirectorDashboardPage() {
             </Link>
           )}
 
-          {esDirector && caja !== null && (
+          {veLaCaja && caja !== null && (
             <Link className="dd-alert dd-alert--caja jc-ficha" to="/tesoreria">
               <Wallet size={20} aria-hidden="true" />
               <span className="dd-alert__texto">

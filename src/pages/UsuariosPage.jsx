@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Pencil, RefreshCw, Search, Stethoscope, Trash2, UserCheck, UserCog, UserX, X } from 'lucide-react';
+import { BadgeCheck, Check, Pencil, RefreshCw, Search, Stethoscope, Trash2, UserCheck, UserCog, UserX, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import FotoPerfil from '../components/FotoPerfil';
@@ -12,18 +12,18 @@ import './UsuariosPage.css';
 const ROLES = [
   { valor: 'CONQUISTADOR', nombre: 'Conquistador', plural: 'Conquistadores' },
   { valor: 'CONSEJERO', nombre: 'Consejero', plural: 'Consejeros' },
-  { valor: 'SECRETARIA', nombre: 'Secretaría', plural: 'Secretaría' },
   { valor: 'DIRECTOR', nombre: 'Dirección', plural: 'Dirección' }
 ];
 const nombreRol = (valor) => ROLES.find((rol) => rol.valor === valor)?.nombre || valor;
 
 const normalizar = (texto = '') => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
+function Fila({ usuario, catalogo, puedeEditar, puedeVerPlanillas, secretarioActual, esUnoMismo, onActualizado }) {
   const [modo, setModo] = useState('ver');
   const [rol, setRol] = useState(usuario.rol);
   const [unidadId, setUnidadId] = useState(usuario.unidad ? String(usuario.unidad.id) : '');
   const [claseId, setClaseId] = useState(usuario.clase ? String(usuario.clase.id) : '');
+  const [esSecretario, setEsSecretario] = useState(usuario.es_secretario === true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const inactivo = usuario.estado !== 'ACTIVO';
@@ -33,6 +33,7 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
     setRol(usuario.rol);
     setUnidadId(usuario.unidad ? String(usuario.unidad.id) : '');
     setClaseId(usuario.clase ? String(usuario.clase.id) : '');
+    setEsSecretario(usuario.es_secretario === true);
     setError('');
     setModo('editar');
   };
@@ -57,11 +58,21 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
     if (rol !== usuario.rol) cambios.rol = rol;
     if (unidadId !== (usuario.unidad ? String(usuario.unidad.id) : '')) cambios.unidad_id = unidadId ? Number(unidadId) : null;
     if (claseId !== (usuario.clase ? String(usuario.clase.id) : '')) cambios.clase_id = claseId ? Number(claseId) : null;
+    // El permiso de secretario es solo para consejeros; si deja de serlo, el servidor se lo saca.
+    const quedaSecretario = rol === 'CONSEJERO' && esSecretario;
+    if (quedaSecretario !== (usuario.es_secretario === true)) cambios.es_secretario = quedaSecretario;
     if (Object.keys(cambios).length === 0) {
       setModo('ver');
       return;
     }
-    enviar(cambios, `Guardamos los cambios de ${primerNombre}.`);
+    let mensaje = `Guardamos los cambios de ${primerNombre}.`;
+    if (cambios.es_secretario === true) {
+      mensaje = `${primerNombre} ahora es el secretario.`
+        + (secretarioActual ? ` ${secretarioActual.nombre_completo.trim().split(/\s+/)[0]} dejó de serlo.` : '');
+    } else if (cambios.es_secretario === false && rol === 'CONSEJERO') {
+      mensaje = `${primerNombre} ya no es el secretario.`;
+    }
+    enviar(cambios, mensaje);
   };
 
   return (
@@ -76,6 +87,7 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
         </div>
         <div className="us-row__tags">
           <span className={'us-tag us-tag--' + usuario.rol.toLowerCase()}>{nombreRol(usuario.rol)}</span>
+          {usuario.es_secretario && <span className="us-tag us-tag--secretario"><BadgeCheck size={13} aria-hidden="true" />Secretario</span>}
           {usuario.unidad && <span className="us-tag">{usuario.unidad.nombre}</span>}
           {(usuario.rol === 'CONQUISTADOR' || usuario.rol === 'CONSEJERO') && usuario.clase && (
             <span className="us-tag">
@@ -85,16 +97,18 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
           )}
           {inactivo && <span className="us-tag us-tag--off">Dado de baja</span>}
         </div>
-        {puedeEditar && modo === 'ver' && (
+        {(puedeEditar || puedeVerPlanillas) && modo === 'ver' && (
           <span className="us-row__botones">
-            {usuario.rol === 'CONQUISTADOR' && (
+            {usuario.rol === 'CONQUISTADOR' && puedeVerPlanillas && (
               <Link className="us-icon" to={'/planillas-medicas/' + usuario.id} aria-label={'Planilla médica de ' + usuario.nombre_completo} title="Planilla médica">
                 <Stethoscope size={17} aria-hidden="true" />
               </Link>
             )}
-            <button type="button" className="us-icon" onClick={abrirEdicion} aria-label={'Editar a ' + usuario.nombre_completo}>
-              <Pencil size={17} aria-hidden="true" />
-            </button>
+            {puedeEditar && (
+              <button type="button" className="us-icon" onClick={abrirEdicion} aria-label={'Editar a ' + usuario.nombre_completo}>
+                <Pencil size={17} aria-hidden="true" />
+              </button>
+            )}
           </span>
         )}
       </div>
@@ -122,6 +136,20 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
                 {catalogo.clases.map((clase) => <option key={clase.id} value={clase.id}>{clase.nombre}</option>)}
               </select>
             </div>
+          )}
+          {rol === 'CONSEJERO' && !inactivo && (
+            <label className="us-secretario">
+              <input type="checkbox" checked={esSecretario} onChange={(event) => setEsSecretario(event.target.checked)} disabled={guardando} />
+              <span>
+                <strong>Es el secretario del club</strong>
+                <small>
+                  Suma a su menú Planillas médicas, Tesorería, Solicitudes, Usuarios (solo ver) y el Resumen del club.
+                  {secretarioActual && secretarioActual.id !== usuario.id
+                    ? ` Lo tiene uno solo: si se lo das, ${secretarioActual.nombre_completo} deja de serlo.`
+                    : ' Lo tiene un solo consejero a la vez.'}
+                </small>
+              </span>
+            </label>
           )}
           {esUnoMismo && <p className="us-note">No podés cambiar tu propio rol ni darte de baja.</p>}
           {!esUnoMismo && (
@@ -252,7 +280,7 @@ function FilaBaja({ usuario, puedeEditar, onReactivado, onEliminado }) {
 
 /**
  * Gestión de usuarios: todo el club, con filtros. La dirección puede cambiar rol, unidad
- * y clase, y dar de baja o reactivar; la secretaría solo consulta.
+ * y clase, dar de baja o reactivar y nombrar al secretario; el secretario solo consulta.
  */
 export default function UsuariosPage() {
   const [perfil, setPerfil] = useState(null);
@@ -298,7 +326,11 @@ export default function UsuariosPage() {
   const cuenta = (valor) => usuarios.filter((usuario) => usuario.rol === valor && usuario.estado === 'ACTIVO').length;
 
   const actualizado = (usuario, mensaje) => {
-    setUsuarios((actuales) => actuales.map((item) => (item.id === usuario.id ? usuario : item)));
+    // Hay un solo secretario: si este pasó a serlo, el anterior deja de serlo (igual que en el servidor).
+    setUsuarios((actuales) => actuales.map((item) => {
+      if (item.id === usuario.id) return usuario;
+      return usuario.es_secretario && item.es_secretario ? { ...item, es_secretario: false } : item;
+    }));
     setAviso(mensaje);
   };
 
@@ -313,6 +345,9 @@ export default function UsuariosPage() {
   };
 
   const puedeEditar = perfil?.rol === 'DIRECTOR';
+  // El secretario ve la lista (sin editar) y maneja las planillas médicas, como la dirección.
+  const puedeVerPlanillas = puedeEditar || perfil?.es_secretario === true;
+  const secretarioActual = usuarios.find((usuario) => usuario.es_secretario && usuario.estado === 'ACTIVO') || null;
 
   return (
     <AppShell perfil={perfil}>
@@ -320,7 +355,7 @@ export default function UsuariosPage() {
         <header className="us-head">
           <span className="us-head__eyebrow"><UserCog size={16} aria-hidden="true" />Dirección</span>
           <h1>Usuarios del club</h1>
-          {puedeEditar && (
+          {puedeVerPlanillas && (
             <Link className="us-head__link" to="/planillas-medicas"><Stethoscope size={16} aria-hidden="true" />Planillas médicas</Link>
           )}
           {!cargando && !error && (
@@ -407,6 +442,8 @@ export default function UsuariosPage() {
                     usuario={usuario}
                     catalogo={catalogo}
                     puedeEditar={puedeEditar}
+                    puedeVerPlanillas={puedeVerPlanillas}
+                    secretarioActual={secretarioActual}
                     esUnoMismo={usuario.id === perfil?.id}
                     onActualizado={actualizado}
                   />

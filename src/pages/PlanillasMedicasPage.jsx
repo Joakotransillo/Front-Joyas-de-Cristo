@@ -41,7 +41,7 @@ export default function PlanillasMedicasPage() {
       .catch((fallo) => {
         if (activo) {
           setError(fallo?.response?.status === 403
-            ? 'Solo la dirección puede ver las planillas médicas.'
+            ? 'Solo la dirección y el secretario pueden ver las planillas médicas.'
             : fallo?.response?.data?.mensaje || 'No pudimos cargar las planillas. Revisá la conexión e intentá de nuevo.');
         }
       })
@@ -69,7 +69,7 @@ export default function PlanillasMedicasPage() {
         <header className="pm-head">
           <span className="pm-head__eyebrow"><Stethoscope size={16} aria-hidden="true" />Dirección</span>
           <h1>Planillas médicas</h1>
-          <p className="pm-privado"><ShieldCheck size={16} aria-hidden="true" />Datos de salud: solo la dirección puede verlos.</p>
+          <p className="pm-privado"><ShieldCheck size={16} aria-hidden="true" />Datos de salud: solo la dirección y el secretario pueden verlos.</p>
         </header>
 
         {cargando ? (

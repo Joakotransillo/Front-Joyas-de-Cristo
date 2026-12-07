@@ -16,11 +16,12 @@ import TesoreriaPage from '../pages/TesoreriaPage';
 import CalendarioPage from '../pages/CalendarioPage';
 import AsistenciaPage from '../pages/AsistenciaPage';
 import DashboardPage from '../pages/DashboardPage';
+import DirectorDashboardPage from '../pages/DirectorDashboardPage';
 import CuadernilloPage from '../pages/CuadernilloPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import ProtectedRoute from './ProtectedRoute';
 
-const ROLES_PLATAFORMA = ['DIRECTOR', 'CONSEJERO', 'SECRETARIA', 'CONQUISTADOR'];
+const ROLES_PLATAFORMA = ['DIRECTOR', 'CONSEJERO', 'CONQUISTADOR'];
 
 export default function AppRoutes() {
   return (
@@ -52,22 +53,19 @@ export default function AppRoutes() {
         <Route path="/unidad" element={<Navigate to="/clase" replace />} />
       </Route>
 
-      {/* Bandeja de solicitudes de registro para dirección y secretaría. */}
-      <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR', 'SECRETARIA']} />}>
+      {/* Lo que comparten la dirección y el secretario (un consejero con ese permiso):
+          solicitudes, usuarios (el secretario solo los ve), planillas médicas, tesorería y el resumen. */}
+      <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} permitirSecretario />}>
         <Route path="/solicitudes" element={<SolicitudesPage />} />
         <Route path="/usuarios" element={<UsuariosPage />} />
-      </Route>
-
-      {/* Planillas médicas (datos de salud): solo dirección. */}
-      <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} />}>
         <Route path="/planillas-medicas" element={<PlanillasMedicasPage />} />
         <Route path="/planillas-medicas/:id" element={<PlanillaMedicaPage />} />
-        {/* Tesorería del club: también solo dirección. */}
         <Route path="/tesoreria" element={<TesoreriaPage />} />
+        <Route path="/resumen" element={<DirectorDashboardPage />} />
       </Route>
 
-      {/* Asistencia del sábado: consejeros (su unidad), secretaría y dirección. */}
-      <Route element={<ProtectedRoute rolesPermitidos={['CONSEJERO', 'SECRETARIA', 'DIRECTOR']} />}>
+      {/* Asistencia del sábado: consejeros (su clase) y dirección. */}
+      <Route element={<ProtectedRoute rolesPermitidos={['CONSEJERO', 'DIRECTOR']} />}>
         <Route path="/asistencia" element={<AsistenciaPage />} />
       </Route>
 

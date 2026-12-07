@@ -233,7 +233,7 @@ export default function TesoreriaPage() {
       .catch((fallo) => {
         if (activo) {
           setError(fallo?.response?.status === 403
-            ? 'Solo la dirección puede ver la tesorería.'
+            ? 'Solo la dirección y el secretario pueden ver la tesorería.'
             : mensajeError(fallo, 'No pudimos cargar la tesorería. Revisá la conexión e intentá de nuevo.'));
         }
       })
