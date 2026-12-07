@@ -1,4 +1,4 @@
-import { Award, BookOpen, ClipboardList, House, Inbox, Medal, Settings, Stethoscope, UserCog, Users } from 'lucide-react';
+import { Award, BookOpen, ClipboardList, House, Inbox, Medal, Settings, Stethoscope, UserCog, Users, Wallet } from 'lucide-react';
 import { Link, NavLink, useOutletContext } from 'react-router-dom';
 import brandLogo from '../assets/joyas-de-cristo-logo-256.png';
 import { temaParaPerfil } from '../styles/temaClase';
@@ -16,6 +16,8 @@ const SECCIONES = [
   { to: '/usuarios', etiqueta: 'Usuarios', Icono: UserCog, roles: ['DIRECTOR', 'SECRETARIA'] },
   // En el celular se llega desde Usuarios (en la barra entran hasta 5 secciones).
   { to: '/planillas-medicas', etiqueta: 'Planillas médicas', Icono: Stethoscope, roles: ['DIRECTOR'], barra: [] },
+  // En el celular se llega desde el inicio, con la tarjeta de la caja.
+  { to: '/tesoreria', etiqueta: 'Tesorería', Icono: Wallet, roles: ['DIRECTOR'], barra: [] },
   { to: '/cuadernillo', etiqueta: 'Cuadernillo', Icono: BookOpen, roles: ['CONQUISTADOR'] },
   // En la barra del celular solo para quienes la usan a diario (entran hasta 5 secciones).
   { to: '/especialidades', etiqueta: 'Especialidades', Icono: Medal, barra: ['CONQUISTADOR', 'CONSEJERO'] },

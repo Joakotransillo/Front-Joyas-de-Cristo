@@ -1,0 +1,540 @@
+/* Tesorería (solo dirección): saldo del club, carga de ingresos y gastos, y la lista de movimientos. */
+.te {
+  --te-ingreso: var(--jc-pino);
+  --te-egreso: #8E3420;
+  max-width: 820px;
+  margin: 0 auto;
+  padding-block: 24px 32px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+.te-head__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--jc-salvia);
+  color: var(--jc-pino);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.te-head h1 {
+  margin: 8px 0 4px;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.te-head p {
+  margin: 0;
+  color: var(--jc-gris);
+  font-size: 15px;
+}
+
+/* Saldo: la tarjeta grande con las dos acciones. */
+.te-saldo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 20px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--jc-pino) 0%, var(--jc-pino-oscuro) 100%);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(23, 70, 58, 0.18);
+}
+
+.te-saldo.is-negativo {
+  background: linear-gradient(135deg, #9A3B24 0%, #73291A 100%);
+  box-shadow: 0 10px 24px rgba(115, 41, 26, 0.18);
+}
+
+.te-saldo__titulo {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.te-saldo__monto {
+  font-size: clamp(32px, 9vw, 44px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.te-saldo__nota {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.te-saldo__acciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.te-accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.te-accion:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.te-accion:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Formulario de alta y corrección. */
+.te-form {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1.5px solid var(--jc-borde);
+  border-top: 4px solid var(--te-ingreso);
+  border-radius: 18px;
+  background: var(--jc-blanco);
+  scroll-margin: 16px;
+}
+
+.te-form--egreso {
+  border-top-color: var(--te-egreso);
+}
+
+.te-form h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.te-tipo {
+  display: inline-grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--jc-fondo);
+  border: 1px solid var(--jc-borde);
+}
+
+.te-tipo button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--jc-gris);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.te-tipo button.is-on {
+  background: var(--te-ingreso);
+  color: #fff;
+}
+
+.te-form--egreso .te-tipo button.is-on {
+  background: var(--te-egreso);
+}
+
+.te-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.te-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.te-campo small {
+  color: var(--jc-gris);
+  font-weight: 400;
+}
+
+.te-campo--ancho {
+  grid-column: 1 / -1;
+}
+
+.te-campo input,
+.te-monto {
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1.5px solid var(--jc-borde);
+  border-radius: 12px;
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.te-campo input:focus,
+.te-monto:focus-within {
+  outline: none;
+  border-color: var(--jc-pino);
+}
+
+.te-monto {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--jc-gris);
+}
+
+.te-monto input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.te-monto input:focus {
+  outline: none;
+}
+
+.te-form__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.te-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--jc-borde);
+  border-radius: 12px;
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.te-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.te-btn--primario {
+  border-color: var(--jc-pino);
+  background: var(--jc-pino);
+  color: #fff;
+  font-weight: 600;
+}
+
+.te-form--egreso .te-btn--primario {
+  border-color: var(--te-egreso);
+  background: var(--te-egreso);
+}
+
+.te-btn--borrar {
+  margin-left: auto;
+  border-color: transparent;
+  color: var(--te-egreso);
+}
+
+.te-btn--peligro {
+  border-color: var(--te-egreso);
+  background: var(--te-egreso);
+  color: #fff;
+  font-weight: 600;
+}
+
+.te-confirmar {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FBEAE5;
+  color: #6E2817;
+}
+
+.te-confirmar p {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.te-confirmar div {
+  display: flex;
+  gap: 8px;
+}
+
+.te-error {
+  margin: 12px 0 0;
+  color: var(--jc-error);
+  font-size: 14px;
+}
+
+.te-aviso {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--jc-salvia);
+  color: var(--jc-pino);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Meses: fila que se desliza en el celular. */
+.te-meses {
+  display: flex;
+  gap: 6px;
+  margin: 20px calc(-1 * max(20px, env(safe-area-inset-left, 0px))) 0;
+  padding: 2px max(20px, env(safe-area-inset-left, 0px)) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.te-meses::-webkit-scrollbar {
+  display: none;
+}
+
+.te-meses button {
+  flex: none;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1.5px solid var(--jc-borde);
+  border-radius: 999px;
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.te-meses button.is-on {
+  border-color: var(--jc-pino);
+  background: var(--jc-pino);
+  color: #fff;
+}
+
+.te-totales {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.te-totales div {
+  padding: 10px 12px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 14px;
+  background: var(--jc-blanco);
+  min-width: 0;
+}
+
+.te-totales dt {
+  color: var(--jc-gris);
+  font-size: 13px;
+}
+
+.te-totales dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.te-ingreso { color: var(--te-ingreso); }
+.te-egreso { color: var(--te-egreso); }
+
+/* Movimientos */
+.te-grupo {
+  margin-top: 18px;
+}
+
+.te-grupo__titulo {
+  margin: 0 0 8px;
+  color: var(--jc-gris);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.te-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.te-grupo:first-of-type .te-lista {
+  margin-top: 0;
+}
+
+.te-mov {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 16px;
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.te-mov:hover {
+  border-color: var(--jc-pino);
+}
+
+.te-mov__icono {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--jc-salvia);
+  color: var(--te-ingreso);
+}
+
+.te-mov--egreso .te-mov__icono {
+  background: #FBEAE5;
+  color: var(--te-egreso);
+}
+
+.te-mov__que {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.te-mov__que strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.te-mov__que span {
+  overflow: hidden;
+  color: var(--jc-gris);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.te-mov__monto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.te-mov__monto strong {
+  color: var(--te-ingreso);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.te-mov--egreso .te-mov__monto strong {
+  color: var(--te-egreso);
+}
+
+.te-mov__monto small {
+  color: var(--jc-gris);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Estados */
+.te-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 28px 20px;
+  border: 1px dashed var(--jc-borde);
+  border-radius: 16px;
+  color: var(--jc-gris);
+  text-align: center;
+}
+
+.te-state p {
+  margin: 0;
+}
+
+.te-state--vacio {
+  margin-top: 18px;
+}
+
+.te-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--jc-salvia);
+  border-top-color: var(--jc-pino);
+  border-radius: 50%;
+  animation: te-girar 0.8s linear infinite;
+}
+
+@keyframes te-girar {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .te-spinner { animation-duration: 2.4s; }
+}
+
+@media (max-width: 420px) {
+  .te-campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .te-totales dd {
+    font-size: 14px;
+  }
+}
