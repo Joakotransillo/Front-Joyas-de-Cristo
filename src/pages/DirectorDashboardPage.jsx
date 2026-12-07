@@ -96,9 +96,9 @@ export default function DirectorDashboardPage() {
     return () => { activo = false; };
   }, [intento]);
 
-  // La caja del club la ven la dirección y el secretario (que llega a este resumen desde su menú).
+  // La caja del club la ven la dirección y el tesorero (si además es secretario, llega a este resumen).
   const esDirector = perfil?.rol === 'DIRECTOR';
-  const veLaCaja = esDirector || perfil?.es_secretario === true;
+  const veLaCaja = esDirector || perfil?.es_tesorero === true;
   useEffect(() => {
     if (!veLaCaja) return undefined;
     let activo = true;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, Check, Pencil, RefreshCw, Search, Stethoscope, Trash2, UserCheck, UserCog, UserX, X } from 'lucide-react';
+import { BadgeCheck, Check, Pencil, RefreshCw, Search, Stethoscope, Trash2, UserCheck, UserCog, UserX, Wallet, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import FotoPerfil from '../components/FotoPerfil';
@@ -16,24 +16,44 @@ const ROLES = [
 ];
 const nombreRol = (valor) => ROLES.find((rol) => rol.valor === valor)?.nombre || valor;
 
+// Permisos que la dirección le da a un consejero. Cada uno lo tiene un solo consejero a la vez.
+const PERMISOS = [
+  {
+    campo: 'es_secretario',
+    nombre: 'secretario',
+    Icono: BadgeCheck,
+    titulo: 'Es el secretario del club',
+    ayuda: 'Suma a su menú Planillas médicas, Solicitudes, Usuarios (solo ver) y el Resumen del club.'
+  },
+  {
+    campo: 'es_tesorero',
+    nombre: 'tesorero',
+    Icono: Wallet,
+    titulo: 'Es el tesorero del club',
+    ayuda: 'Suma Tesorería a su menú y es el único que carga ingresos y gastos. La dirección los ve.'
+  }
+];
+const primerNombreDe = (usuario) => usuario.nombre_completo.trim().split(/\s+/)[0];
+const permisosDe = (usuario) => Object.fromEntries(PERMISOS.map(({ campo }) => [campo, usuario[campo] === true]));
+
 const normalizar = (texto = '') => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-function Fila({ usuario, catalogo, puedeEditar, puedeVerPlanillas, secretarioActual, esUnoMismo, onActualizado }) {
+function Fila({ usuario, catalogo, puedeEditar, puedeVerPlanillas, titulares, esUnoMismo, onActualizado }) {
   const [modo, setModo] = useState('ver');
   const [rol, setRol] = useState(usuario.rol);
   const [unidadId, setUnidadId] = useState(usuario.unidad ? String(usuario.unidad.id) : '');
   const [claseId, setClaseId] = useState(usuario.clase ? String(usuario.clase.id) : '');
-  const [esSecretario, setEsSecretario] = useState(usuario.es_secretario === true);
+  const [permisos, setPermisos] = useState(() => permisosDe(usuario));
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const inactivo = usuario.estado !== 'ACTIVO';
-  const primerNombre = usuario.nombre_completo.trim().split(/\s+/)[0];
+  const primerNombre = primerNombreDe(usuario);
 
   const abrirEdicion = () => {
     setRol(usuario.rol);
     setUnidadId(usuario.unidad ? String(usuario.unidad.id) : '');
     setClaseId(usuario.clase ? String(usuario.clase.id) : '');
-    setEsSecretario(usuario.es_secretario === true);
+    setPermisos(permisosDe(usuario));
     setError('');
     setModo('editar');
   };
@@ -58,21 +78,25 @@ function Fila({ usuario, catalogo, puedeEditar, puedeVerPlanillas, secretarioAct
     if (rol !== usuario.rol) cambios.rol = rol;
     if (unidadId !== (usuario.unidad ? String(usuario.unidad.id) : '')) cambios.unidad_id = unidadId ? Number(unidadId) : null;
     if (claseId !== (usuario.clase ? String(usuario.clase.id) : '')) cambios.clase_id = claseId ? Number(claseId) : null;
-    // El permiso de secretario es solo para consejeros; si deja de serlo, el servidor se lo saca.
-    const quedaSecretario = rol === 'CONSEJERO' && esSecretario;
-    if (quedaSecretario !== (usuario.es_secretario === true)) cambios.es_secretario = quedaSecretario;
+    // Los permisos son solo para consejeros; si deja de serlo, el servidor se los saca.
+    const frases = [];
+    PERMISOS.forEach(({ campo, nombre }) => {
+      const queda = rol === 'CONSEJERO' && permisos[campo];
+      if (queda === (usuario[campo] === true)) return;
+      cambios[campo] = queda;
+      const anterior = titulares[campo];
+      if (queda) {
+        frases.push(`${primerNombre} ahora es el ${nombre}.`
+          + (anterior && anterior.id !== usuario.id ? ` ${primerNombreDe(anterior)} dejó de serlo.` : ''));
+      } else if (rol === 'CONSEJERO') {
+        frases.push(`${primerNombre} ya no es el ${nombre}.`);
+      }
+    });
     if (Object.keys(cambios).length === 0) {
       setModo('ver');
       return;
     }
-    let mensaje = `Guardamos los cambios de ${primerNombre}.`;
-    if (cambios.es_secretario === true) {
-      mensaje = `${primerNombre} ahora es el secretario.`
-        + (secretarioActual ? ` ${secretarioActual.nombre_completo.trim().split(/\s+/)[0]} dejó de serlo.` : '');
-    } else if (cambios.es_secretario === false && rol === 'CONSEJERO') {
-      mensaje = `${primerNombre} ya no es el secretario.`;
-    }
-    enviar(cambios, mensaje);
+    enviar(cambios, frases.length ? frases.join(' ') : `Guardamos los cambios de ${primerNombre}.`);
   };
 
   return (
@@ -87,7 +111,11 @@ function Fila({ usuario, catalogo, puedeEditar, puedeVerPlanillas, secretarioAct
         </div>
         <div className="us-row__tags">
           <span className={'us-tag us-tag--' + usuario.rol.toLowerCase()}>{nombreRol(usuario.rol)}</span>
-          {usuario.es_secretario && <span className="us-tag us-tag--secretario"><BadgeCheck size={13} aria-hidden="true" />Secretario</span>}
+          {PERMISOS.filter(({ campo }) => usuario[campo]).map(({ campo, nombre, Icono }) => (
+            <span key={campo} className={'us-tag us-tag--' + nombre}>
+              <Icono size={13} aria-hidden="true" />{nombre[0].toUpperCase() + nombre.slice(1)}
+            </span>
+          ))}
           {usuario.unidad && <span className="us-tag">{usuario.unidad.nombre}</span>}
           {(usuario.rol === 'CONQUISTADOR' || usuario.rol === 'CONSEJERO') && usuario.clase && (
             <span className="us-tag">
@@ -137,20 +165,28 @@ function Fila({ usuario, catalogo, puedeEditar, puedeVerPlanillas, secretarioAct
               </select>
             </div>
           )}
-          {rol === 'CONSEJERO' && !inactivo && (
-            <label className="us-secretario">
-              <input type="checkbox" checked={esSecretario} onChange={(event) => setEsSecretario(event.target.checked)} disabled={guardando} />
-              <span>
-                <strong>Es el secretario del club</strong>
-                <small>
-                  Suma a su menú Planillas médicas, Tesorería, Solicitudes, Usuarios (solo ver) y el Resumen del club.
-                  {secretarioActual && secretarioActual.id !== usuario.id
-                    ? ` Lo tiene uno solo: si se lo das, ${secretarioActual.nombre_completo} deja de serlo.`
-                    : ' Lo tiene un solo consejero a la vez.'}
-                </small>
-              </span>
-            </label>
-          )}
+          {rol === 'CONSEJERO' && !inactivo && PERMISOS.map(({ campo, titulo, ayuda }) => {
+            const anterior = titulares[campo];
+            return (
+              <label key={campo} className="us-permiso">
+                <input
+                  type="checkbox"
+                  checked={permisos[campo]}
+                  onChange={(event) => setPermisos((actuales) => ({ ...actuales, [campo]: event.target.checked }))}
+                  disabled={guardando}
+                />
+                <span>
+                  <strong>{titulo}</strong>
+                  <small>
+                    {ayuda}
+                    {anterior && anterior.id !== usuario.id
+                      ? ` Lo tiene uno solo: si se lo das, ${anterior.nombre_completo} deja de serlo.`
+                      : ' Lo tiene un solo consejero a la vez.'}
+                  </small>
+                </span>
+              </label>
+            );
+          })}
           {esUnoMismo && <p className="us-note">No podés cambiar tu propio rol ni darte de baja.</p>}
           {!esUnoMismo && (
             <div className="us-edit__clave">
@@ -326,10 +362,13 @@ export default function UsuariosPage() {
   const cuenta = (valor) => usuarios.filter((usuario) => usuario.rol === valor && usuario.estado === 'ACTIVO').length;
 
   const actualizado = (usuario, mensaje) => {
-    // Hay un solo secretario: si este pasó a serlo, el anterior deja de serlo (igual que en el servidor).
+    // Cada permiso lo tiene uno solo: si este pasó a tenerlo, el anterior lo pierde (igual que en el servidor).
     setUsuarios((actuales) => actuales.map((item) => {
       if (item.id === usuario.id) return usuario;
-      return usuario.es_secretario && item.es_secretario ? { ...item, es_secretario: false } : item;
+      const sinPermiso = PERMISOS.filter(({ campo }) => usuario[campo] && item[campo]);
+      return sinPermiso.length
+        ? { ...item, ...Object.fromEntries(sinPermiso.map(({ campo }) => [campo, false])) }
+        : item;
     }));
     setAviso(mensaje);
   };
@@ -347,7 +386,10 @@ export default function UsuariosPage() {
   const puedeEditar = perfil?.rol === 'DIRECTOR';
   // El secretario ve la lista (sin editar) y maneja las planillas médicas, como la dirección.
   const puedeVerPlanillas = puedeEditar || perfil?.es_secretario === true;
-  const secretarioActual = usuarios.find((usuario) => usuario.es_secretario && usuario.estado === 'ACTIVO') || null;
+  const titulares = useMemo(() => Object.fromEntries(PERMISOS.map(({ campo }) => [
+    campo,
+    usuarios.find((usuario) => usuario[campo] && usuario.estado === 'ACTIVO') || null
+  ])), [usuarios]);
 
   return (
     <AppShell perfil={perfil}>
@@ -443,7 +485,7 @@ export default function UsuariosPage() {
                     catalogo={catalogo}
                     puedeEditar={puedeEditar}
                     puedeVerPlanillas={puedeVerPlanillas}
-                    secretarioActual={secretarioActual}
+                    titulares={titulares}
                     esUnoMismo={usuario.id === perfil?.id}
                     onActualizado={actualizado}
                   />

@@ -148,16 +148,24 @@ export default function InicioConsejeroPage() {
 
           <ProximoEvento />
 
-          {perfil?.es_secretario && (
-            // El secretario no tiene estas secciones en la barra del celular: entra desde acá.
+          {(perfil?.es_secretario || perfil?.es_tesorero) && (
+            // El secretario y el tesorero no tienen estas secciones en la barra del celular: entran desde acá.
             <section className="ic-secretaria jc-ficha" aria-labelledby="ic-secretaria">
-              <h2 id="ic-secretaria"><BadgeCheck size={18} aria-hidden="true" />Secretaría</h2>
-              <nav className="ic-secretaria__links" aria-label="Secciones de secretaría">
-                <Link to="/resumen"><LayoutDashboard size={18} aria-hidden="true" />Resumen</Link>
-                <Link to="/solicitudes"><Inbox size={18} aria-hidden="true" />Solicitudes</Link>
-                <Link to="/usuarios"><UserCog size={18} aria-hidden="true" />Usuarios</Link>
-                <Link to="/planillas-medicas"><Stethoscope size={18} aria-hidden="true" />Planillas médicas</Link>
-                <Link to="/tesoreria"><Wallet size={18} aria-hidden="true" />Tesorería</Link>
+              <h2 id="ic-secretaria">
+                {perfil.es_secretario
+                  ? <><BadgeCheck size={18} aria-hidden="true" />{perfil.es_tesorero ? 'Secretaría y tesorería' : 'Secretaría'}</>
+                  : <><Wallet size={18} aria-hidden="true" />Tesorería</>}
+              </h2>
+              <nav className="ic-secretaria__links" aria-label="Lo que manejás para el club">
+                {perfil.es_secretario && (
+                  <>
+                    <Link to="/resumen"><LayoutDashboard size={18} aria-hidden="true" />Resumen</Link>
+                    <Link to="/solicitudes"><Inbox size={18} aria-hidden="true" />Solicitudes</Link>
+                    <Link to="/usuarios"><UserCog size={18} aria-hidden="true" />Usuarios</Link>
+                    <Link to="/planillas-medicas"><Stethoscope size={18} aria-hidden="true" />Planillas médicas</Link>
+                  </>
+                )}
+                {perfil.es_tesorero && <Link to="/tesoreria"><Wallet size={18} aria-hidden="true" />Tesorería</Link>}
               </nav>
             </section>
           )}

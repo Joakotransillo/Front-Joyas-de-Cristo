@@ -31,6 +31,7 @@ function descripcionLugar(perfil) {
   if (perfil.rol === 'CONQUISTADOR' || perfil.rol === 'CONSEJERO') {
     return [
       perfil.es_secretario && 'Secretario del club',
+      perfil.es_tesorero && 'Tesorero del club',
       perfil.clase?.nombre && 'Clase ' + perfil.clase.nombre,
       perfil.unidad?.nombre && 'Unidad ' + perfil.unidad.nombre
     ].filter(Boolean).join(' · ') || NOMBRES_ROL[perfil.rol];

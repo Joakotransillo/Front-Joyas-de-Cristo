@@ -54,14 +54,18 @@ export default function AppRoutes() {
       </Route>
 
       {/* Lo que comparten la dirección y el secretario (un consejero con ese permiso):
-          solicitudes, usuarios (el secretario solo los ve), planillas médicas, tesorería y el resumen. */}
+          solicitudes, usuarios (el secretario solo los ve), planillas médicas y el resumen. */}
       <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} permitirSecretario />}>
         <Route path="/solicitudes" element={<SolicitudesPage />} />
         <Route path="/usuarios" element={<UsuariosPage />} />
         <Route path="/planillas-medicas" element={<PlanillasMedicasPage />} />
         <Route path="/planillas-medicas/:id" element={<PlanillaMedicaPage />} />
-        <Route path="/tesoreria" element={<TesoreriaPage />} />
         <Route path="/resumen" element={<DirectorDashboardPage />} />
+      </Route>
+
+      {/* Tesorería: la carga el tesorero (un consejero con ese permiso); la dirección la ve. */}
+      <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} permitirTesorero />}>
+        <Route path="/tesoreria" element={<TesoreriaPage />} />
       </Route>
 
       {/* Asistencia del sábado: consejeros (su clase) y dirección. */}

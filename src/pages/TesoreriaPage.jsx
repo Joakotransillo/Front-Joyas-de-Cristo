@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Minus, Plus, RefreshCw, Trash2, Wallet } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowDownLeft, ArrowUpRight, Minus, Plus, RefreshCw, Trash2, UserRound, Wallet } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import { obtenerPerfil } from '../services/authService';
 import { borrarMovimiento, crearMovimiento, editarMovimiento, obtenerTesoreria } from '../services/tesoreriaService';
@@ -189,13 +190,19 @@ function FormMovimiento({ inicial, categorias, onGuardar, onBorrar, onCancelar }
   );
 }
 
-/** Un movimiento de la lista: tocarlo abre la corrección. */
+/** Un movimiento de la lista: tocarlo abre la corrección (si quien mira puede cargar). */
 function FilaMovimiento({ movimiento, onAbrir }) {
   const ingreso = movimiento.tipo === 'INGRESO';
   const Icono = ingreso ? ArrowDownLeft : ArrowUpRight;
+  const clase = 'te-mov te-mov--' + movimiento.tipo.toLowerCase();
+  // Solo ver: la misma fila, sin abrir nada.
+  const Contenedor = onAbrir ? 'button' : 'div';
+  const props = onAbrir
+    ? { type: 'button', className: clase, onClick: () => onAbrir(movimiento) }
+    : { className: clase + ' te-mov--solo-ver' };
   return (
     <li>
-      <button type="button" className={'te-mov te-mov--' + movimiento.tipo.toLowerCase()} onClick={() => onAbrir(movimiento)}>
+      <Contenedor {...props}>
         <span className="te-mov__icono" aria-hidden="true"><Icono size={18} /></span>
         <span className="te-mov__que">
           <strong>{movimiento.concepto}</strong>
@@ -205,12 +212,15 @@ function FilaMovimiento({ movimiento, onAbrir }) {
           <strong>{pesos(ingreso ? movimiento.monto : -movimiento.monto, { conSigno: true })}</strong>
           <small>Saldo {pesos(movimiento.saldo_despues)}</small>
         </span>
-      </button>
+      </Contenedor>
     </li>
   );
 }
 
-/** Tesorería del club: cuánta plata hay, lo que entró y lo que salió. Solo dirección. */
+/**
+ * Tesorería del club: cuánta plata hay, lo que entró y lo que salió.
+ * La carga el tesorero; la dirección la ve, y la carga solo mientras no haya tesorero.
+ */
 export default function TesoreriaPage() {
   const [perfil, setPerfil] = useState(null);
   const [datos, setDatos] = useState(null);
@@ -233,7 +243,7 @@ export default function TesoreriaPage() {
       .catch((fallo) => {
         if (activo) {
           setError(fallo?.response?.status === 403
-            ? 'Solo la dirección y el secretario pueden ver la tesorería.'
+            ? 'Solo la dirección y el tesorero pueden ver la tesorería.'
             : mensajeError(fallo, 'No pudimos cargar la tesorería. Revisá la conexión e intentá de nuevo.'));
         }
       })
@@ -298,8 +308,10 @@ export default function TesoreriaPage() {
       );
     }
 
-    const { saldo, periodo, meses, categorias, movimientos } = datos;
+    const { saldo, periodo, meses, categorias, movimientos, tesorero } = datos;
+    const puedeCargar = datos.puede_cargar === true;
     const balance = periodo.ingresos - periodo.egresos;
+    const esDirector = perfil?.rol === 'DIRECTOR';
 
     return (
       <>
@@ -307,17 +319,28 @@ export default function TesoreriaPage() {
           <span id="te-saldo-titulo" className="te-saldo__titulo">Plata del club</span>
           <strong className="te-saldo__monto">{pesos(saldo)}</strong>
           <span className="te-saldo__nota">{saldo < 0 ? 'La caja está en negativo.' : 'Saldo de todos los movimientos cargados.'}</span>
-          <div className="te-saldo__acciones">
-            <button type="button" className="te-accion" onClick={() => abrirNuevo('INGRESO')}>
-              <Plus size={18} aria-hidden="true" />Ingreso
-            </button>
-            <button type="button" className="te-accion" onClick={() => abrirNuevo('EGRESO')}>
-              <Minus size={18} aria-hidden="true" />Gasto
-            </button>
-          </div>
+          {puedeCargar && (
+            <div className="te-saldo__acciones">
+              <button type="button" className="te-accion" onClick={() => abrirNuevo('INGRESO')}>
+                <Plus size={18} aria-hidden="true" />Ingreso
+              </button>
+              <button type="button" className="te-accion" onClick={() => abrirNuevo('EGRESO')}>
+                <Minus size={18} aria-hidden="true" />Gasto
+              </button>
+            </div>
+          )}
         </section>
 
-        {formulario && (
+        {esDirector && (
+          <p className="te-quien">
+            <UserRound size={16} aria-hidden="true" />
+            {tesorero
+              ? <span>Los movimientos los carga <strong>{tesorero.nombre_completo}</strong>, el tesorero. Vos los ves.</span>
+              : <span>Todavía no hay tesorero, así que cargás vos. Lo nombrás en <Link to="/usuarios">Usuarios</Link>.</span>}
+          </p>
+        )}
+
+        {formulario && puedeCargar && (
           <FormMovimiento
             key={formulario.id || 'nuevo-' + formulario.tipo}
             inicial={formulario}
@@ -353,7 +376,11 @@ export default function TesoreriaPage() {
         {movimientos.length === 0 ? (
           <div className="te-state te-state--vacio">
             <Wallet size={24} aria-hidden="true" />
-            <p>{mes ? 'No hay movimientos en ' + nombreDelMes(mes) + '.' : 'Todavía no hay movimientos. Cargá el primero con Ingreso o Gasto.'}</p>
+            <p>
+              {mes
+                ? 'No hay movimientos en ' + nombreDelMes(mes) + '.'
+                : puedeCargar ? 'Todavía no hay movimientos. Cargá el primero con Ingreso o Gasto.' : 'Todavía no hay movimientos.'}
+            </p>
           </div>
         ) : (
           grupos.map((grupo) => (
@@ -361,7 +388,7 @@ export default function TesoreriaPage() {
               {!mes && <h2 className="te-grupo__titulo">{nombreDelMes(grupo.mes)}</h2>}
               <ul className="te-lista">
                 {grupo.movimientos.map((movimiento) => (
-                  <FilaMovimiento key={movimiento.id} movimiento={movimiento} onAbrir={abrirEdicion} />
+                  <FilaMovimiento key={movimiento.id} movimiento={movimiento} onAbrir={puedeCargar ? abrirEdicion : null} />
                 ))}
               </ul>
             </section>
@@ -375,9 +402,14 @@ export default function TesoreriaPage() {
     <AppShell perfil={perfil}>
       <div className="te">
         <header className="te-head">
-          <span className="te-head__eyebrow"><Wallet size={16} aria-hidden="true" />Dirección</span>
+          <span className="te-head__eyebrow">
+            <Wallet size={16} aria-hidden="true" />{perfil?.rol === 'DIRECTOR' ? 'Dirección' : 'Tesorero'}
+          </span>
           <h1>Tesorería</h1>
-          <p>La plata del club: lo que entra y lo que sale. Tocá un movimiento para corregirlo.</p>
+          <p>
+            La plata del club: lo que entra y lo que sale.
+            {datos?.puede_cargar ? ' Tocá un movimiento para corregirlo.' : ''}
+          </p>
         </header>
         {contenido()}
       </div>

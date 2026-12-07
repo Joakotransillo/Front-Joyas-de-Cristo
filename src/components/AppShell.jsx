@@ -11,7 +11,7 @@ import './AppShell.css';
 const SECCIONES = [
   { to: '/dashboard', etiqueta: 'Inicio', Icono: House, roles: ['CONQUISTADOR', 'CONSEJERO', 'DIRECTOR'] },
   { to: '/clase', etiqueta: 'Mi clase', Icono: Users, roles: ['CONSEJERO'] },
-  // secretario: también lo ve el consejero con permiso de secretario (en el celular, desde su inicio).
+  // secretario / tesorero: también lo ve el consejero con ese permiso (en el celular, desde su inicio).
   { to: '/resumen', etiqueta: 'Resumen del club', Icono: LayoutDashboard, roles: [], secretario: true },
   { to: '/solicitudes', etiqueta: 'Solicitudes', Icono: Inbox, roles: ['DIRECTOR'], secretario: true },
   { to: '/asistencia', etiqueta: 'Asistencia', Icono: ClipboardList, roles: ['CONSEJERO', 'DIRECTOR'] },
@@ -21,7 +21,7 @@ const SECCIONES = [
   // En el celular se llega desde Usuarios (en la barra entran hasta 5 secciones).
   { to: '/planillas-medicas', etiqueta: 'Planillas médicas', Icono: Stethoscope, roles: ['DIRECTOR'], barra: [], secretario: true },
   // En el celular se llega desde el inicio, con la tarjeta de la caja.
-  { to: '/tesoreria', etiqueta: 'Tesorería', Icono: Wallet, roles: ['DIRECTOR'], barra: [], secretario: true },
+  { to: '/tesoreria', etiqueta: 'Tesorería', Icono: Wallet, roles: ['DIRECTOR'], barra: [], tesorero: true },
   { to: '/cuadernillo', etiqueta: 'Cuadernillo', Icono: BookOpen, roles: ['CONQUISTADOR'] },
   // En la barra del celular solo para quienes la usan a diario (entran hasta 5 secciones).
   { to: '/especialidades', etiqueta: 'Especialidades', Icono: Medal, barra: ['CONQUISTADOR', 'CONSEJERO'] },
@@ -63,9 +63,12 @@ export default function AppShell({ perfil, children }) {
   // así el menú no muestra por un instante las secciones de otro rol.
   const sesion = useOutletContext();
   const rol = perfil?.rol || sesion?.usuario?.rol || null;
-  const esSecretario = rol === 'CONSEJERO' && (perfil ?? sesion?.usuario)?.es_secretario === true;
+  const usuario = perfil ?? sesion?.usuario;
+  const esSecretario = rol === 'CONSEJERO' && usuario?.es_secretario === true;
+  const esTesorero = rol === 'CONSEJERO' && usuario?.es_tesorero === true;
   const porRol = (seccion) => !seccion.roles || seccion.roles.includes(rol);
-  const secciones = rol ? SECCIONES.filter((seccion) => porRol(seccion) || (seccion.secretario && esSecretario)) : [];
+  const porPermiso = (seccion) => (seccion.secretario && esSecretario) || (seccion.tesorero && esTesorero);
+  const secciones = rol ? SECCIONES.filter((seccion) => porRol(seccion) || porPermiso(seccion)) : [];
 
   return (
     <div className="shell" style={temaParaPerfil(perfil)}>
@@ -102,7 +105,7 @@ export default function AppShell({ perfil, children }) {
       <div className="shell-main">{children}</div>
 
       <nav className="shell-tabs" aria-label="Secciones">
-        {/* Lo del secretario no entra en la barra del consejero (ya tiene cinco): llega desde su inicio. */}
+        {/* Lo del secretario y el tesorero no entra en la barra del consejero (ya tiene cinco): llega desde su inicio. */}
         {[...secciones.filter((seccion) => porRol(seccion) && (!seccion.barra || seccion.barra.includes(rol))), CONFIGURACION].map(({ to, etiqueta, corta, Icono }) => (
           <NavLink key={to} to={to} className="shell-tabs__link" aria-label={etiqueta}>
             <span className="shell-tabs__icon" aria-hidden="true"><Icono size={21} /></span>

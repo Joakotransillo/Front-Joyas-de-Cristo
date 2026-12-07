@@ -332,8 +332,14 @@
   color: #7A3F0E;
 }
 
-/* Permiso de secretario, en la edición de un consejero. */
-.us-secretario {
+.us-tag--tesorero {
+  border-color: transparent;
+  background: #E4EFE6;
+  color: #24553A;
+}
+
+/* Permisos de secretario y de tesorero, en la edición de un consejero. */
+.us-permiso {
   display: flex;
   flex-basis: 100%;
   align-items: flex-start;
@@ -345,7 +351,7 @@
   cursor: pointer;
 }
 
-.us-secretario input {
+.us-permiso input {
   width: 20px;
   height: 20px;
   margin: 1px 0 0;
@@ -353,18 +359,18 @@
   accent-color: var(--jc-pino);
 }
 
-.us-secretario span {
+.us-permiso span {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.us-secretario strong {
+.us-permiso strong {
   font-size: 15px;
   font-weight: 600;
 }
 
-.us-secretario small {
+.us-permiso small {
   color: var(--jc-gris);
   font-size: 13px;
 }
