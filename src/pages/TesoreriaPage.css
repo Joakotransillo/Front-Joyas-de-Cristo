@@ -315,6 +315,28 @@
   font-weight: 500;
 }
 
+/* Quién carga la tesorería (solo lo ve la dirección). */
+.te-quien {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 14px 0 0;
+  color: var(--jc-gris);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.te-quien svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--jc-pino);
+}
+
+.te-quien a {
+  color: var(--jc-pino);
+  font-weight: 600;
+}
+
 /* Meses: fila que se desliza en el celular. */
 .te-meses {
   display: flex;
@@ -427,6 +449,15 @@
 
 .te-mov:hover {
   border-color: var(--jc-pino);
+}
+
+/* Quien solo ve (la dirección con tesorero nombrado): la fila no se abre. */
+.te-mov--solo-ver {
+  cursor: default;
+}
+
+.te-mov--solo-ver:hover {
+  border-color: var(--jc-borde);
 }
 
 .te-mov__icono {

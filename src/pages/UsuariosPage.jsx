@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Pencil, RefreshCw, Search, Stethoscope, Trash2, UserCheck, UserCog, UserX, X } from 'lucide-react';
+import { BadgeCheck, Check, Pencil, RefreshCw, Search, Stethoscope, Trash2, UserCheck, UserCog, UserX, Wallet, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import FotoPerfil from '../components/FotoPerfil';
@@ -12,27 +12,49 @@ import './UsuariosPage.css';
 const ROLES = [
   { valor: 'CONQUISTADOR', nombre: 'Conquistador', plural: 'Conquistadores' },
   { valor: 'CONSEJERO', nombre: 'Consejero', plural: 'Consejeros' },
-  { valor: 'SECRETARIA', nombre: 'Secretaría', plural: 'Secretaría' },
   { valor: 'DIRECTOR', nombre: 'Dirección', plural: 'Dirección' }
 ];
 const nombreRol = (valor) => ROLES.find((rol) => rol.valor === valor)?.nombre || valor;
 
+// Permisos que la dirección le da a un consejero. Cada uno lo tiene un solo consejero a la vez,
+// y secretario y tesorero son personas distintas.
+const PERMISOS = [
+  {
+    campo: 'es_secretario',
+    nombre: 'secretario',
+    Icono: BadgeCheck,
+    titulo: 'Es el secretario del club',
+    ayuda: 'Suma a su menú Planillas médicas, Solicitudes, Usuarios (solo ver) y el Resumen del club.'
+  },
+  {
+    campo: 'es_tesorero',
+    nombre: 'tesorero',
+    Icono: Wallet,
+    titulo: 'Es el tesorero del club',
+    ayuda: 'Suma Tesorería a su menú y es el único que carga ingresos y gastos. La dirección los ve.'
+  }
+];
+const primerNombreDe = (usuario) => usuario.nombre_completo.trim().split(/\s+/)[0];
+const permisosDe = (usuario) => Object.fromEntries(PERMISOS.map(({ campo }) => [campo, usuario[campo] === true]));
+
 const normalizar = (texto = '') => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
+function Fila({ usuario, catalogo, puedeEditar, puedeVerPlanillas, titulares, esUnoMismo, onActualizado }) {
   const [modo, setModo] = useState('ver');
   const [rol, setRol] = useState(usuario.rol);
   const [unidadId, setUnidadId] = useState(usuario.unidad ? String(usuario.unidad.id) : '');
   const [claseId, setClaseId] = useState(usuario.clase ? String(usuario.clase.id) : '');
+  const [permisos, setPermisos] = useState(() => permisosDe(usuario));
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const inactivo = usuario.estado !== 'ACTIVO';
-  const primerNombre = usuario.nombre_completo.trim().split(/\s+/)[0];
+  const primerNombre = primerNombreDe(usuario);
 
   const abrirEdicion = () => {
     setRol(usuario.rol);
     setUnidadId(usuario.unidad ? String(usuario.unidad.id) : '');
     setClaseId(usuario.clase ? String(usuario.clase.id) : '');
+    setPermisos(permisosDe(usuario));
     setError('');
     setModo('editar');
   };
@@ -57,11 +79,25 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
     if (rol !== usuario.rol) cambios.rol = rol;
     if (unidadId !== (usuario.unidad ? String(usuario.unidad.id) : '')) cambios.unidad_id = unidadId ? Number(unidadId) : null;
     if (claseId !== (usuario.clase ? String(usuario.clase.id) : '')) cambios.clase_id = claseId ? Number(claseId) : null;
+    // Los permisos son solo para consejeros; si deja de serlo, el servidor se los saca.
+    const frases = [];
+    PERMISOS.forEach(({ campo, nombre }) => {
+      const queda = rol === 'CONSEJERO' && permisos[campo];
+      if (queda === (usuario[campo] === true)) return;
+      cambios[campo] = queda;
+      const anterior = titulares[campo];
+      if (queda) {
+        frases.push(`${primerNombre} ahora es el ${nombre}.`
+          + (anterior && anterior.id !== usuario.id ? ` ${primerNombreDe(anterior)} dejó de serlo.` : ''));
+      } else if (rol === 'CONSEJERO') {
+        frases.push(`${primerNombre} ya no es el ${nombre}.`);
+      }
+    });
     if (Object.keys(cambios).length === 0) {
       setModo('ver');
       return;
     }
-    enviar(cambios, `Guardamos los cambios de ${primerNombre}.`);
+    enviar(cambios, frases.length ? frases.join(' ') : `Guardamos los cambios de ${primerNombre}.`);
   };
 
   return (
@@ -76,6 +112,11 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
         </div>
         <div className="us-row__tags">
           <span className={'us-tag us-tag--' + usuario.rol.toLowerCase()}>{nombreRol(usuario.rol)}</span>
+          {PERMISOS.filter(({ campo }) => usuario[campo]).map(({ campo, nombre, Icono }) => (
+            <span key={campo} className={'us-tag us-tag--' + nombre}>
+              <Icono size={13} aria-hidden="true" />{nombre[0].toUpperCase() + nombre.slice(1)}
+            </span>
+          ))}
           {usuario.unidad && <span className="us-tag">{usuario.unidad.nombre}</span>}
           {(usuario.rol === 'CONQUISTADOR' || usuario.rol === 'CONSEJERO') && usuario.clase && (
             <span className="us-tag">
@@ -85,16 +126,18 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
           )}
           {inactivo && <span className="us-tag us-tag--off">Dado de baja</span>}
         </div>
-        {puedeEditar && modo === 'ver' && (
+        {(puedeEditar || puedeVerPlanillas) && modo === 'ver' && (
           <span className="us-row__botones">
-            {usuario.rol === 'CONQUISTADOR' && (
+            {usuario.rol === 'CONQUISTADOR' && puedeVerPlanillas && (
               <Link className="us-icon" to={'/planillas-medicas/' + usuario.id} aria-label={'Planilla médica de ' + usuario.nombre_completo} title="Planilla médica">
                 <Stethoscope size={17} aria-hidden="true" />
               </Link>
             )}
-            <button type="button" className="us-icon" onClick={abrirEdicion} aria-label={'Editar a ' + usuario.nombre_completo}>
-              <Pencil size={17} aria-hidden="true" />
-            </button>
+            {puedeEditar && (
+              <button type="button" className="us-icon" onClick={abrirEdicion} aria-label={'Editar a ' + usuario.nombre_completo}>
+                <Pencil size={17} aria-hidden="true" />
+              </button>
+            )}
           </span>
         )}
       </div>
@@ -123,6 +166,34 @@ function Fila({ usuario, catalogo, puedeEditar, esUnoMismo, onActualizado }) {
               </select>
             </div>
           )}
+          {rol === 'CONSEJERO' && !inactivo && PERMISOS.map(({ campo, titulo, ayuda }) => {
+            const anterior = titulares[campo];
+            // Si ya tiene el otro permiso, este queda bloqueado: tienen que ser personas distintas.
+            const otro = PERMISOS.find((permiso) => permiso.campo !== campo && permisos[permiso.campo]);
+            return (
+              <label key={campo} className={otro ? 'us-permiso is-off' : 'us-permiso'}>
+                <input
+                  type="checkbox"
+                  checked={permisos[campo]}
+                  onChange={(event) => setPermisos((actuales) => ({ ...actuales, [campo]: event.target.checked }))}
+                  disabled={guardando || Boolean(otro)}
+                />
+                <span>
+                  <strong>{titulo}</strong>
+                  <small>
+                    {otro
+                      ? `Ya es el ${otro.nombre}: el secretario y el tesorero tienen que ser personas distintas.`
+                      : <>
+                          {ayuda}
+                          {anterior && anterior.id !== usuario.id
+                            ? ` Lo tiene uno solo: si se lo das, ${anterior.nombre_completo} deja de serlo.`
+                            : ' Lo tiene un solo consejero a la vez.'}
+                        </>}
+                  </small>
+                </span>
+              </label>
+            );
+          })}
           {esUnoMismo && <p className="us-note">No podés cambiar tu propio rol ni darte de baja.</p>}
           {!esUnoMismo && (
             <div className="us-edit__clave">
@@ -252,7 +323,7 @@ function FilaBaja({ usuario, puedeEditar, onReactivado, onEliminado }) {
 
 /**
  * Gestión de usuarios: todo el club, con filtros. La dirección puede cambiar rol, unidad
- * y clase, y dar de baja o reactivar; la secretaría solo consulta.
+ * y clase, dar de baja o reactivar y nombrar al secretario; el secretario solo consulta.
  */
 export default function UsuariosPage() {
   const [perfil, setPerfil] = useState(null);
@@ -298,7 +369,14 @@ export default function UsuariosPage() {
   const cuenta = (valor) => usuarios.filter((usuario) => usuario.rol === valor && usuario.estado === 'ACTIVO').length;
 
   const actualizado = (usuario, mensaje) => {
-    setUsuarios((actuales) => actuales.map((item) => (item.id === usuario.id ? usuario : item)));
+    // Cada permiso lo tiene uno solo: si este pasó a tenerlo, el anterior lo pierde (igual que en el servidor).
+    setUsuarios((actuales) => actuales.map((item) => {
+      if (item.id === usuario.id) return usuario;
+      const sinPermiso = PERMISOS.filter(({ campo }) => usuario[campo] && item[campo]);
+      return sinPermiso.length
+        ? { ...item, ...Object.fromEntries(sinPermiso.map(({ campo }) => [campo, false])) }
+        : item;
+    }));
     setAviso(mensaje);
   };
 
@@ -313,6 +391,12 @@ export default function UsuariosPage() {
   };
 
   const puedeEditar = perfil?.rol === 'DIRECTOR';
+  // El secretario ve la lista (sin editar) y maneja las planillas médicas, como la dirección.
+  const puedeVerPlanillas = puedeEditar || perfil?.es_secretario === true;
+  const titulares = useMemo(() => Object.fromEntries(PERMISOS.map(({ campo }) => [
+    campo,
+    usuarios.find((usuario) => usuario[campo] && usuario.estado === 'ACTIVO') || null
+  ])), [usuarios]);
 
   return (
     <AppShell perfil={perfil}>
@@ -320,7 +404,7 @@ export default function UsuariosPage() {
         <header className="us-head">
           <span className="us-head__eyebrow"><UserCog size={16} aria-hidden="true" />Dirección</span>
           <h1>Usuarios del club</h1>
-          {puedeEditar && (
+          {puedeVerPlanillas && (
             <Link className="us-head__link" to="/planillas-medicas"><Stethoscope size={16} aria-hidden="true" />Planillas médicas</Link>
           )}
           {!cargando && !error && (
@@ -407,6 +491,8 @@ export default function UsuariosPage() {
                     usuario={usuario}
                     catalogo={catalogo}
                     puedeEditar={puedeEditar}
+                    puedeVerPlanillas={puedeVerPlanillas}
+                    titulares={titulares}
                     esUnoMismo={usuario.id === perfil?.id}
                     onActualizado={actualizado}
                   />

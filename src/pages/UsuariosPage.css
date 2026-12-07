@@ -320,11 +320,64 @@
   color: #fff;
 }
 
-.us-tag--secretaria,
 .us-tag--consejero {
   border-color: transparent;
   background: var(--jc-salvia);
   color: var(--jc-pino);
+}
+
+.us-tag--secretario {
+  border-color: transparent;
+  background: #FCEBDC;
+  color: #7A3F0E;
+}
+
+.us-tag--tesorero {
+  border-color: transparent;
+  background: #E4EFE6;
+  color: #24553A;
+}
+
+/* Permisos de secretario y de tesorero, en la edición de un consejero. */
+.us-permiso {
+  display: flex;
+  flex-basis: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 12px;
+  background: var(--jc-blanco);
+  cursor: pointer;
+}
+
+.us-permiso.is-off {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.us-permiso input {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  flex: none;
+  accent-color: var(--jc-pino);
+}
+
+.us-permiso span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.us-permiso strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.us-permiso small {
+  color: var(--jc-gris);
+  font-size: 13px;
 }
 
 .us-tag--off {

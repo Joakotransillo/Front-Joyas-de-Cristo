@@ -6,7 +6,6 @@ import './ProtectedRoute.css';
 const ROLES_VALIDOS = Object.freeze([
   'DIRECTOR',
   'CONSEJERO',
-  'SECRETARIA',
   'CONQUISTADOR'
 ]);
 const ROLES_VALIDOS_SET = new Set(ROLES_VALIDOS);
@@ -14,8 +13,9 @@ const ROLES_VALIDOS_SET = new Set(ROLES_VALIDOS);
 /**
  * Verifica la sesión en el backend y, opcionalmente, limita el acceso por rol.
  * rolesPermitidos acepta una lista de roles; si se omite, permite todos los roles válidos.
+ * Con permitirSecretario / permitirTesorero también entra el consejero que tiene ese permiso.
  */
-export default function ProtectedRoute({ rolesPermitidos, children }) {
+export default function ProtectedRoute({ rolesPermitidos, permitirSecretario = false, permitirTesorero = false, children }) {
   const location = useLocation();
   const [intento, setIntento] = useState(0);
   const [estado, setEstado] = useState({ tipo: 'verificando', usuario: null });
@@ -100,7 +100,12 @@ export default function ProtectedRoute({ rolesPermitidos, children }) {
     : Array.isArray(rolesPermitidos)
       ? rolesPermitidos.filter((rol) => ROLES_VALIDOS_SET.has(rol))
       : [];
-  const tienePermiso = rolesPermitidosEfectivos.includes(estado.usuario.rol);
+  const esConsejero = estado.usuario.rol === 'CONSEJERO';
+  const esSecretario = esConsejero && estado.usuario.es_secretario === true;
+  const esTesorero = esConsejero && estado.usuario.es_tesorero === true;
+  const tienePermiso = rolesPermitidosEfectivos.includes(estado.usuario.rol)
+    || (permitirSecretario && esSecretario)
+    || (permitirTesorero && esTesorero);
 
   if (!tienePermiso) {
     return (

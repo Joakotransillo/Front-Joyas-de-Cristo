@@ -178,7 +178,7 @@ export default function PlanillaMedicaPage() {
       .catch((problema) => {
         if (!activo) return;
         const estado = problema?.response?.status;
-        setError(estado === 403 ? 'Solo la dirección puede ver las planillas médicas.'
+        setError(estado === 403 ? 'Solo la dirección y el secretario pueden ver las planillas médicas.'
           : estado === 404 ? 'No encontramos a ese conquistador.'
             : mensajeDe(problema, 'No pudimos cargar la planilla. Revisá la conexión e intentá de nuevo.'));
       })
@@ -285,7 +285,7 @@ export default function PlanillaMedicaPage() {
             <p>{[conquistador.clase?.nombre, conquistador.unidad?.nombre].filter(Boolean).join(' · ') || 'Sin clase'}</p>
           </div>
         </header>
-        <p className="pm-privado"><ShieldCheck size={16} aria-hidden="true" />Datos de salud: solo la dirección puede verlos.</p>
+        <p className="pm-privado"><ShieldCheck size={16} aria-hidden="true" />Datos de salud: solo la dirección y el secretario pueden verlos.</p>
 
         {aviso && (
           <p className="pm-aviso" role="status">

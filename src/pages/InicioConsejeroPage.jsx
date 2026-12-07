@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarCheck, Check, ChevronRight, ClipboardList, Medal, PenLine, RefreshCw, TrendingUp } from 'lucide-react';
+import { BadgeCheck, CalendarCheck, Check, ChevronRight, ClipboardList, Inbox, LayoutDashboard, Medal, PenLine, RefreshCw, Stethoscope, TrendingUp, UserCog, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import CurvasDeNivel from '../components/CurvasDeNivel';
@@ -147,6 +147,32 @@ export default function InicioConsejeroPage() {
           </section>
 
           <ProximoEvento />
+
+          {(perfil?.es_secretario || perfil?.es_tesorero) && (
+            // El secretario y el tesorero no tienen estas secciones en la barra del celular: entran desde acá.
+            <section className="ic-secretaria jc-ficha" aria-labelledby="ic-secretaria">
+              <h2 id="ic-secretaria">
+                {perfil.es_secretario
+                  ? <><BadgeCheck size={18} aria-hidden="true" />{perfil.es_tesorero ? 'Secretaría y tesorería' : 'Secretaría'}</>
+                  : <><Wallet size={18} aria-hidden="true" />Tesorería</>}
+              </h2>
+              <nav className="ic-secretaria__links" aria-label="Lo que manejás para el club">
+                {perfil.es_secretario && (
+                  <>
+                    <Link to="/resumen"><LayoutDashboard size={18} aria-hidden="true" />Resumen</Link>
+                    <Link to="/solicitudes"><Inbox size={18} aria-hidden="true" />Solicitudes</Link>
+                    <Link to="/usuarios"><UserCog size={18} aria-hidden="true" />Usuarios</Link>
+                    <Link to="/planillas-medicas"><Stethoscope size={18} aria-hidden="true" />Planillas médicas</Link>
+                  </>
+                )}
+                {perfil.es_tesorero && (
+                  <Link to="/tesoreria">
+                    <Wallet size={18} aria-hidden="true" />{perfil.es_secretario ? 'Tesorería' : 'Ver la caja y cargar movimientos'}
+                  </Link>
+                )}
+              </nav>
+            </section>
+          )}
 
           <section className="ic-kpis" aria-label="Cómo va tu clase">
             <Indicador etiqueta="Avance promedio" valor={promedio} sufijo="%" Icono={TrendingUp} />

@@ -17,6 +17,54 @@
   position: relative;
 }
 
+/* Atajos del secretario (consejero con ese permiso). */
+.ic-secretaria {
+  padding: 16px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 18px;
+  background: var(--jc-blanco);
+}
+
+.ic-secretaria h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--jc-pino);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ic-secretaria__links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.ic-secretaria__links a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 12px;
+  background: var(--jc-fondo);
+  color: var(--jc-tinta);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ic-secretaria__links a:hover {
+  border-color: var(--jc-pino);
+}
+
+.ic-secretaria__links svg {
+  flex: none;
+  color: var(--jc-pino);
+}
+
 /* El sábado */
 .ic-sabado {
   display: flex;
