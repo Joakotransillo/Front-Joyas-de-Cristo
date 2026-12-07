@@ -1,12 +1,18 @@
 import api from './api';
 
-// Tesorería del club (solo dirección): saldo, movimientos y sus altas, cambios y bajas.
+// Tesorería del club: saldo, movimientos y sus altas, cambios y bajas.
+// La carga el tesorero; la dirección la ve (y carga solo si no hay tesorero).
 
-/** Saldo, meses, categorías usadas y movimientos (de un mes AAAA-MM, o todos). */
+/**
+ * Saldo, meses, categorías usadas y movimientos (de un mes AAAA-MM, o todos), más quién es el
+ * tesorero y si quien pide puede cargar.
+ */
 export async function obtenerTesoreria(mes) {
   const { data } = await api.get('/director/tesoreria', { params: mes ? { mes } : undefined });
   return {
     saldo: Number(data?.saldo) || 0,
+    tesorero: data?.tesorero || null,
+    puede_cargar: data?.puede_cargar === true,
     periodo: data?.periodo || { mes: null, ingresos: 0, egresos: 0 },
     meses: Array.isArray(data?.meses) ? data.meses : [],
     categorias: Array.isArray(data?.categorias) ? data.categorias : [],

@@ -165,7 +165,11 @@ export default function InicioConsejeroPage() {
                     <Link to="/planillas-medicas"><Stethoscope size={18} aria-hidden="true" />Planillas médicas</Link>
                   </>
                 )}
-                {perfil.es_tesorero && <Link to="/tesoreria"><Wallet size={18} aria-hidden="true" />Tesorería</Link>}
+                {perfil.es_tesorero && (
+                  <Link to="/tesoreria">
+                    <Wallet size={18} aria-hidden="true" />{perfil.es_secretario ? 'Tesorería' : 'Ver la caja y cargar movimientos'}
+                  </Link>
+                )}
               </nav>
             </section>
           )}
