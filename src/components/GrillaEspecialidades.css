@@ -1,0 +1,60 @@
+/* Grilla de parches: tres por fila en el celular, más en pantallas anchas. */
+.esp-parches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.esp-parches__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 6px 2px;
+  border-radius: 14px;
+  color: var(--jc-tinta);
+  text-align: center;
+  text-decoration: none;
+}
+
+.esp-parches__item:hover .parche {
+  transform: scale(1.05);
+}
+
+.esp-parches__item strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.esp-parches__item small {
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cat-tinta) 12%, #fff);
+  color: var(--cat-tinta);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.esp-parches__item:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--jc-pino) 40%, transparent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .esp-parches {
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esp-parches__item:hover .parche {
+    transform: none;
+  }
+}

@@ -4,6 +4,7 @@ import RegisterPage from '../pages/RegisterPage';
 import ConfiguracionPage from '../pages/ConfiguracionPage';
 import EspecialidadesPage from '../pages/EspecialidadesPage';
 import EspecialidadDetallePage from '../pages/EspecialidadDetallePage';
+import EspecialidadesCategoriaPage from '../pages/EspecialidadesCategoriaPage';
 import MedalleroPage from '../pages/MedalleroPage';
 import FichaConquistadorPage from '../pages/FichaConquistadorPage';
 import ClasePage from '../pages/ClasePage';
@@ -30,6 +31,7 @@ export default function AppRoutes() {
         <Route path="/configuracion" element={<ConfiguracionPage />} />
         <Route path="/perfil" element={<Navigate to="/configuracion" replace />} />
         <Route path="/especialidades" element={<EspecialidadesPage />} />
+        <Route path="/especialidades/categoria/:sigla" element={<EspecialidadesCategoriaPage />} />
         <Route path="/especialidades/:id" element={<EspecialidadDetallePage />} />
         <Route path="/medallero" element={<MedalleroPage />} />
       </Route>
