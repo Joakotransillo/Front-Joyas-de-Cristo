@@ -10,6 +10,8 @@ import FichaConquistadorPage from '../pages/FichaConquistadorPage';
 import ClasePage from '../pages/ClasePage';
 import SolicitudesPage from '../pages/SolicitudesPage';
 import UsuariosPage from '../pages/UsuariosPage';
+import PlanillasMedicasPage from '../pages/PlanillasMedicasPage';
+import PlanillaMedicaPage from '../pages/PlanillaMedicaPage';
 import AsistenciaPage from '../pages/AsistenciaPage';
 import DashboardPage from '../pages/DashboardPage';
 import CuadernilloPage from '../pages/CuadernilloPage';
@@ -52,6 +54,12 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR', 'SECRETARIA']} />}>
         <Route path="/solicitudes" element={<SolicitudesPage />} />
         <Route path="/usuarios" element={<UsuariosPage />} />
+      </Route>
+
+      {/* Planillas médicas (datos de salud): solo dirección. */}
+      <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} />}>
+        <Route path="/planillas-medicas" element={<PlanillasMedicasPage />} />
+        <Route path="/planillas-medicas/:id" element={<PlanillaMedicaPage />} />
       </Route>
 
       {/* Asistencia del sábado: consejeros (su unidad), secretaría y dirección. */}
