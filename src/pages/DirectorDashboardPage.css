@@ -45,7 +45,9 @@
 }
 
 .dd-alert + .dd-kpis,
-.dd-alert + .dd-alert {
+.dd-alert + .dd-alert,
+.dd-alert + .pe,
+.pe + .dd-kpis {
   margin-top: 14px;
 }
 

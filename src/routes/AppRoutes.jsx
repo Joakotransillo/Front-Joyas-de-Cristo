@@ -13,6 +13,7 @@ import UsuariosPage from '../pages/UsuariosPage';
 import PlanillasMedicasPage from '../pages/PlanillasMedicasPage';
 import PlanillaMedicaPage from '../pages/PlanillaMedicaPage';
 import TesoreriaPage from '../pages/TesoreriaPage';
+import CalendarioPage from '../pages/CalendarioPage';
 import AsistenciaPage from '../pages/AsistenciaPage';
 import DashboardPage from '../pages/DashboardPage';
 import CuadernilloPage from '../pages/CuadernilloPage';
@@ -68,6 +69,11 @@ export default function AppRoutes() {
       {/* Asistencia del sábado: consejeros (su unidad), secretaría y dirección. */}
       <Route element={<ProtectedRoute rolesPermitidos={['CONSEJERO', 'SECRETARIA', 'DIRECTOR']} />}>
         <Route path="/asistencia" element={<AsistenciaPage />} />
+      </Route>
+
+      {/* Calendario del club: lo ven consejeros y dirección (la dirección carga los eventos). */}
+      <Route element={<ProtectedRoute rolesPermitidos={['CONSEJERO', 'DIRECTOR']} />}>
+        <Route path="/calendario" element={<CalendarioPage />} />
       </Route>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
 

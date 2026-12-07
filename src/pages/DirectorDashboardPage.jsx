@@ -5,6 +5,7 @@ import AppShell from '../components/AppShell';
 import CurvasDeNivel from '../components/CurvasDeNivel';
 import EscenaEncabezado from '../components/EscenaEncabezado';
 import Piedra from '../components/Piedra';
+import ProximoEvento from '../components/ProximoEvento';
 import useContador from '../hooks/useContador';
 import useMomentoDelDia from '../hooks/useMomentoDelDia';
 import { obtenerPerfil } from '../services/authService';
@@ -161,6 +162,8 @@ export default function DirectorDashboardPage() {
               <ChevronRight size={18} aria-hidden="true" />
             </Link>
           )}
+
+          {esDirector && <ProximoEvento />}
 
           <section className="dd-kpis" aria-label="Indicadores del club">
             <Indicador etiqueta="Conquistadores" valor={totales.conquistadores} Icono={Users} />
