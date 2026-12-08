@@ -43,7 +43,6 @@ export default function LoginPage() {
   const [rememberEmail, setRememberEmail] = useState(Boolean(email));
   const [showPassword, setShowPassword] = useState(false);
   const [capsLockOn, setCapsLockOn] = useState(false);
-  const [showHelp, setShowHelp] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -228,22 +227,14 @@ export default function LoginPage() {
             />
             Recordar mi correo
           </label>
-          <button
-            type="button"
+          <Link
             className="lg-link"
-            onClick={() => setShowHelp((visible) => !visible)}
-            aria-expanded={showHelp}
-            aria-controls="login-help"
+            to="/olvide-contrasena"
+            state={{ email: email.trim() }}
           >
             ¿Olvidaste tu contraseña?
-          </button>
+          </Link>
         </div>
-
-        {showHelp && (
-          <p className="lg-help" id="login-help">
-            Pedile a tu consejero o al director del club que te genere una contraseña nueva.
-          </p>
-        )}
 
         {submitError && (
           <div className="lg-alert" role="alert">

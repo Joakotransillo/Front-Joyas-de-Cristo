@@ -48,3 +48,16 @@ export async function cerrarSesion() {
     }
   }
 }
+
+// Pide que le llegue al correo un enlace para elegir una contraseña nueva.
+// El servidor responde lo mismo exista o no la cuenta.
+export async function pedirEnlaceDeContrasena(email) {
+  const { data } = await api.post('/auth/olvide-contrasena', { email });
+  return data;
+}
+
+// Guarda la contraseña nueva usando el enlace que llegó por correo.
+export async function restablecerContrasena({ token, password }) {
+  const { data } = await api.post('/auth/restablecer-contrasena', { token, password });
+  return data;
+}

@@ -1,0 +1,87 @@
+/* Pantallas para recuperar la contraseña por correo (usan la base de AuthLayout). */
+.rp-heading .lg-heading__sub {
+  display: block;
+}
+
+.rp-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.rp-done__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--lg-salvia);
+  color: var(--lg-pino);
+}
+
+.rp-done__icon.is-warning {
+  background: var(--lg-arena);
+  color: #8A5A12;
+}
+
+.rp-done h1 {
+  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.rp-done__copy {
+  margin: 0;
+  color: var(--lg-gris);
+}
+
+.rp-done__copy strong {
+  color: var(--lg-tinta);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.rp-done .lg-help {
+  align-self: stretch;
+  margin-top: 6px;
+  text-align: left;
+}
+
+.rp-done__link {
+  align-self: stretch;
+  margin-top: 8px;
+  text-decoration: none;
+}
+
+.rp-back {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+}
+
+.rp-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--lg-pino);
+  text-decoration: none;
+}
+
+.rp-back a:hover {
+  text-decoration: underline;
+}
+
+.rp-back a:focus-visible {
+  outline: 3px solid rgba(31, 90, 67, 0.4);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  .rp-done {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
