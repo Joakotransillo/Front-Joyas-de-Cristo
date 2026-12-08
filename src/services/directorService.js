@@ -53,6 +53,12 @@ export async function restablecerContrasena(id) {
 }
 
 /** cambios: { rol?, unidad_id?, clase_id?, estado? }. Devuelve el usuario actualizado. */
+/** Alta directa de un integrante por la dirección. Devuelve { usuario, contrasena_temporal }. */
+export async function crearUsuario(datos) {
+  const { data } = await api.post('/director/usuarios', datos);
+  return data;
+}
+
 export async function editarUsuario(id, cambios) {
   const { data } = await api.patch('/director/usuarios/' + encodeURIComponent(id), cambios);
   return data.usuario;

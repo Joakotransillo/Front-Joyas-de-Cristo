@@ -1,0 +1,54 @@
+/* Alta de un integrante por la dirección (pantalla Usuarios). */
+.nu {
+  margin: 16px 0 0;
+}
+
+.nu--form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 16px;
+  background: var(--jc-fondo);
+}
+
+.nu__titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.nu__ayuda {
+  margin: 0;
+  color: var(--jc-gris);
+  font-size: 14px;
+}
+
+.nu__grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.nu .us-field input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid #D6DCD7;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--jc-tinta);
+  font: inherit;
+  font-size: 16px;
+}
+
+.nu .us-field small {
+  color: var(--jc-gris);
+  font-weight: 400;
+}
+
+.nu.rc p {
+  margin: 0;
+}
