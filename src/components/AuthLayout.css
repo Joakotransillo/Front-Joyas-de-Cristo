@@ -236,6 +236,7 @@
   font: inherit;
   font-weight: 500;
   color: var(--lg-pino);
+  text-decoration: none;
   cursor: pointer;
 }
 

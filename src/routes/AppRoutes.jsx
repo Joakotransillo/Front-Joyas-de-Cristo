@@ -1,6 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
+import OlvideContrasenaPage from '../pages/OlvideContrasenaPage';
+import NuevaContrasenaPage from '../pages/NuevaContrasenaPage';
 import ConfiguracionPage from '../pages/ConfiguracionPage';
 import EspecialidadesPage from '../pages/EspecialidadesPage';
 import EspecialidadDetallePage from '../pages/EspecialidadDetallePage';
@@ -29,6 +31,8 @@ export default function AppRoutes() {
       {/* Rutas públicas */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/solicitar-cuenta" element={<RegisterPage />} />
+      <Route path="/olvide-contrasena" element={<OlvideContrasenaPage />} />
+      <Route path="/restablecer-contrasena" element={<NuevaContrasenaPage />} />
 
       {/* Vistas privadas: sesión y rol validados contra el backend. */}
       <Route element={<ProtectedRoute rolesPermitidos={ROLES_PLATAFORMA} />}>
