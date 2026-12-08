@@ -250,10 +250,10 @@ export default function DirectorDashboardPage() {
                       <strong>{sabadoCorto(elegido.fecha)}: {elegido.presentes} de {elegido.registrados} presentes</strong>
                       <span>De los que vinieron:</span>
                       <ul>
-                        <li><b>{elegido.puntualidad}%</b> puntuales</li>
                         <li><b>{elegido.biblia}%</b> con Biblia</li>
-                        <li><b>{elegido.uniforme}%</b> con uniforme</li>
                         <li><b>{elegido.cuota}%</b> pagaron cuota</li>
+                        <li><b>{elegido.panuelo}%</b> con pañuelo</li>
+                        <li><b>{elegido.tarea}%</b> hicieron la tarea</li>
                       </ul>
                     </div>
                   )}

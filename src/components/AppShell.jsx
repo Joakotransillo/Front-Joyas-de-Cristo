@@ -1,4 +1,4 @@
-import { Award, BookOpen, CalendarDays, ClipboardList, House, Inbox, LayoutDashboard, Medal, Settings, Stethoscope, UserCog, Users, Wallet } from 'lucide-react';
+import { Award, BookOpen, CalendarDays, ClipboardList, House, Inbox, LayoutDashboard, Medal, Settings, Stethoscope, Trophy, UserCog, Users, Wallet } from 'lucide-react';
 import { Link, NavLink, useOutletContext } from 'react-router-dom';
 import brandLogo from '../assets/joyas-de-cristo-logo-256.png';
 import { temaParaPerfil } from '../styles/temaClase';
@@ -15,6 +15,8 @@ const SECCIONES = [
   { to: '/resumen', etiqueta: 'Resumen del club', Icono: LayoutDashboard, roles: [], secretario: true },
   { to: '/solicitudes', etiqueta: 'Solicitudes', Icono: Inbox, roles: ['DIRECTOR'], secretario: true },
   { to: '/asistencia', etiqueta: 'Asistencia', Icono: ClipboardList, roles: ['CONSEJERO', 'DIRECTOR'] },
+  // En el celular se llega desde Asistencia (consejeros y dirección) o desde el inicio (conquistadores).
+  { to: '/puntos', etiqueta: 'Puntos', Icono: Trophy, roles: ['CONQUISTADOR', 'CONSEJERO', 'DIRECTOR'], barra: [] },
   { to: '/usuarios', etiqueta: 'Usuarios', Icono: UserCog, roles: ['DIRECTOR'], secretario: true },
   // En el celular se llega desde el inicio, con la tarjeta del próximo evento.
   { to: '/calendario', etiqueta: 'Calendario', Icono: CalendarDays, roles: ['DIRECTOR', 'CONSEJERO'], barra: [] },
