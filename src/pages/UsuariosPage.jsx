@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, Check, Pencil, RefreshCw, Search, Stethoscope, Trash2, UserCheck, UserCog, UserX, Wallet, X } from 'lucide-react';
+import { BadgeCheck, Check, Pencil, RefreshCw, Search, Stethoscope, Trash2, UserCheck, UserCog, UserPlus, UserX, Wallet, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import FotoPerfil from '../components/FotoPerfil';
+import NuevoUsuario from '../components/NuevoUsuario';
 import RestablecerContrasena from '../components/RestablecerContrasena';
 import { obtenerPerfil } from '../services/authService';
 import { editarUsuario, eliminarUsuario, obtenerCatalogo, obtenerUsuarios, restablecerContrasena } from '../services/directorService';
@@ -337,6 +338,7 @@ export default function UsuariosPage() {
   // Los dados de baja van aparte, en su propia sección.
   const [verBajas, setVerBajas] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [creando, setCreando] = useState(false);
 
   useEffect(() => {
     let activo = true;
@@ -432,7 +434,23 @@ export default function UsuariosPage() {
                   <button type="button" onClick={() => setBusqueda('')} aria-label="Borrar búsqueda"><X size={16} aria-hidden="true" /></button>
                 )}
               </label>
+              {puedeEditar && !creando && (
+                <button type="button" className="us-btn" onClick={() => { setAviso(''); setCreando(true); }}>
+                  <UserPlus size={18} aria-hidden="true" />Nuevo usuario
+                </button>
+              )}
             </div>
+
+            {creando && (
+              <NuevoUsuario
+                catalogo={catalogo}
+                onCreado={(usuario) => {
+                  setUsuarios((actuales) => [...actuales, usuario]);
+                  setVerBajas(false);
+                }}
+                onCerrar={() => setCreando(false)}
+              />
+            )}
 
             <div className="us-secciones" role="group" aria-label="Qué integrantes mostrar">
               <button type="button" className={!verBajas ? 'is-on' : ''} aria-pressed={!verBajas} onClick={() => cambiarSeccion(false)}>
