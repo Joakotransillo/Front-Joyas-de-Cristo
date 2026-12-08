@@ -1,0 +1,413 @@
+/* Ranking de puntos de asistencia: individual y por unidad. */
+.pt {
+  max-width: 860px;
+  margin: 0 auto;
+  padding-block: 24px 32px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+.pt .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.pt-head__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--jc-salvia);
+  color: var(--jc-pino);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pt-head__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 8px 0 6px;
+}
+
+.pt-head h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.pt-year select {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--jc-borde);
+  border-radius: 12px;
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pt-rules {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--jc-gris);
+}
+
+.pt-rules b {
+  font-weight: 600;
+  color: var(--jc-tinta);
+}
+
+.pt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: opacity 0.15s;
+}
+
+.pt-body.is-loading {
+  opacity: 0.55;
+}
+
+/* Pestañas Individual / Por unidad */
+.pt-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--jc-salvia);
+}
+
+.pt-tabs button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--jc-pino);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pt-tabs button.is-on {
+  background: var(--jc-pino);
+  color: #fff;
+}
+
+.pt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pt-section h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.pt-section__sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--jc-gris);
+}
+
+.pt-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--jc-borde);
+  border-radius: 12px;
+  background: var(--jc-blanco);
+  color: var(--jc-gris);
+}
+
+.pt-search:focus-within {
+  border-color: var(--jc-pino);
+}
+
+.pt-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--jc-tinta);
+  font: inherit;
+  font-size: 16px;
+}
+
+/* Filas del ranking */
+.pt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pt-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 16px;
+  background: var(--jc-blanco);
+}
+
+.pt-row.is-mia {
+  border-color: var(--jc-pino);
+  background: color-mix(in srgb, var(--jc-salvia) 55%, var(--jc-blanco));
+}
+
+.pt-puesto {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--jc-arena);
+  color: var(--jc-arena-tinta);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pt-puesto.is-podio {
+  color: #fff;
+}
+
+.pt-puesto.is-1 { background: #C8921E; }
+.pt-puesto.is-2 { background: #8C979B; }
+.pt-puesto.is-3 { background: #B06A3B; }
+
+.pt-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--clase);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pt-row__who {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.pt-row__who strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pt-row__who span {
+  font-size: 14px;
+  color: var(--jc-gris);
+}
+
+.pt-row__detail {
+  margin-top: 2px;
+  font-size: 13px !important;
+}
+
+.pt-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--jc-pino);
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 500;
+}
+
+.pt-row__pts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+  text-align: right;
+}
+
+.pt-row__pts strong {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--jc-pino);
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-row__pts small {
+  font-size: 13px;
+  color: var(--jc-gris);
+}
+
+/* Lo del conquistador */
+.pt-me {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--jc-pino);
+  color: #fff;
+}
+
+.pt-me__main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pt-me__main .pt-puesto {
+  width: 52px;
+  height: 52px;
+  font-size: 22px;
+}
+
+.pt-me__main .pt-puesto:not(.is-podio) {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.pt-me__pts {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-me__pts small {
+  font-size: 16px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.pt-me__main p,
+.pt-me__unidad {
+  margin: 2px 0 0;
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+.pt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pt-chips li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 14px;
+}
+
+.pt-chips b {
+  font-weight: 600;
+}
+
+/* Estados */
+.pt-state,
+.pt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 40px 10px;
+  text-align: center;
+  color: var(--jc-gris);
+}
+
+.pt-state p {
+  margin: 0;
+}
+
+.pt-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--jc-salvia);
+  border-top-color: var(--jc-pino);
+  border-radius: 50%;
+  animation: pt-spin 0.8s linear infinite;
+}
+
+@keyframes pt-spin {
+  to { transform: rotate(360deg); }
+}
+
+.pt-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--jc-pino);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pt-tabs button:focus-visible,
+.pt-year select:focus-visible,
+.pt-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--jc-pino) 40%, transparent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .pt-head h1 {
+    font-size: 24px;
+  }
+
+  .pt-row {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .pt-avatar {
+    display: none;
+  }
+
+  .pt-row__pts strong {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-spinner {
+    animation-duration: 2s;
+  }
+}

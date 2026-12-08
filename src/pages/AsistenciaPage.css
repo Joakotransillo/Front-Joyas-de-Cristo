@@ -28,6 +28,18 @@
   font-weight: 500;
 }
 
+.as-head__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.as-link--puntos {
+  text-decoration: none;
+}
+
 .as-head h1 {
   margin: 8px 0 12px;
   font-size: 28px;

@@ -8,6 +8,7 @@ import EspecialidadesPage from '../pages/EspecialidadesPage';
 import EspecialidadDetallePage from '../pages/EspecialidadDetallePage';
 import EspecialidadesCategoriaPage from '../pages/EspecialidadesCategoriaPage';
 import MedalleroPage from '../pages/MedalleroPage';
+import PuntosPage from '../pages/PuntosPage';
 import FichaConquistadorPage from '../pages/FichaConquistadorPage';
 import ClasePage from '../pages/ClasePage';
 import SolicitudesPage from '../pages/SolicitudesPage';
@@ -43,6 +44,7 @@ export default function AppRoutes() {
         <Route path="/especialidades/categoria/:sigla" element={<EspecialidadesCategoriaPage />} />
         <Route path="/especialidades/:id" element={<EspecialidadDetallePage />} />
         <Route path="/medallero" element={<MedalleroPage />} />
+        <Route path="/puntos" element={<PuntosPage />} />
       </Route>
 
       {/* Cuadernillo privado para conquistadores. */}

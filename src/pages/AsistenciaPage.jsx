@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CalendarDays, Check, ClipboardList, Clock, Coins, RefreshCw, Shirt, UserCheck } from 'lucide-react';
+import { BookOpen, CalendarDays, Check, ClipboardList, Coins, NotebookPen, RefreshCw, Ribbon, Trophy, UserCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import FotoPerfil from '../components/FotoPerfil';
 import { guardarAsistencia, obtenerAsistencia } from '../services/asistenciaService';
@@ -7,15 +8,15 @@ import { obtenerPerfil } from '../services/authService';
 import { colorDeClase } from '../styles/temaClase';
 import './AsistenciaPage.css';
 
-// Lo que se marca de cada chico presente, como en la planilla de papel del club.
+// Lo que se marca de cada chico presente. Presente suma 1 punto y cada marca 0,5 (ver Puntos).
 const MARCAS = [
-  { campo: 'puntualidad', etiqueta: 'Puntual', Icono: Clock },
   { campo: 'biblia', etiqueta: 'Biblia', Icono: BookOpen },
-  { campo: 'uniforme', etiqueta: 'Uniforme', Icono: Shirt },
-  { campo: 'cuota', etiqueta: 'Cuota', Icono: Coins }
+  { campo: 'cuota', etiqueta: 'Cuota', Icono: Coins },
+  { campo: 'panuelo', etiqueta: 'Pañuelo', Icono: Ribbon },
+  { campo: 'tarea', etiqueta: 'Tarea', Icono: NotebookPen }
 ];
 
-const VACIO = { presente: false, puntualidad: false, biblia: false, uniforme: false, cuota: false };
+const VACIO = { presente: false, biblia: false, cuota: false, panuelo: false, tarea: false };
 
 const aTexto = (fecha) => fecha.getFullYear() + '-' + String(fecha.getMonth() + 1).padStart(2, '0') + '-' + String(fecha.getDate()).padStart(2, '0');
 
@@ -98,7 +99,7 @@ export default function AsistenciaPage() {
         // Al marcar ausente se limpian las demás marcas.
         return { ...actuales, [id]: actual.presente ? { ...VACIO } : { ...actual, presente: true } };
       }
-      // Marcar puntual, Biblia, uniforme o cuota implica que vino.
+      // Marcar Biblia, cuota, pañuelo o tarea implica que vino.
       return { ...actuales, [id]: { ...actual, presente: true, [campo]: !actual[campo] } };
     });
   };
@@ -141,7 +142,10 @@ export default function AsistenciaPage() {
     <AppShell perfil={perfil}>
       <div className="as">
         <header className="as-head">
-          <span className="as-head__eyebrow"><ClipboardList size={16} aria-hidden="true" />Asistencia</span>
+          <div className="as-head__top">
+            <span className="as-head__eyebrow"><ClipboardList size={16} aria-hidden="true" />Asistencia</span>
+            <Link className="as-link as-link--puntos" to="/puntos"><Trophy size={16} aria-hidden="true" />Ver puntos</Link>
+          </div>
           <h1>
             {planilla?.clase
               ? 'Clase ' + planilla.clase.nombre

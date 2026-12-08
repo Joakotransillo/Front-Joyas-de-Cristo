@@ -7,6 +7,7 @@ import CampScene, { PALETAS } from '../components/CampScene';
 import useMomentoDelDia from '../hooks/useMomentoDelDia';
 import { obtenerInicioConquistador } from '../services/conquisService';
 import { obtenerCuadernilloConquistador } from '../services/cuadernilloService';
+import { formatearPuntos, obtenerPuntos } from '../services/puntosService';
 import { CLASES, colorDeClase, mezclar } from '../styles/temaClase';
 import './DashboardConquiPage.css';
 
@@ -121,6 +122,7 @@ export default function DashboardConquiPage() {
   const { momento, saludo } = useMomentoDelDia();
   const [inicio, setInicio] = useState(null);
   const [cuadernillo, setCuadernillo] = useState(null);
+  const [puntos, setPuntos] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
@@ -130,9 +132,9 @@ export default function DashboardConquiPage() {
     setCargando(true);
     setError('');
 
-    // El cuadernillo es un extra: si falla, el inicio se muestra igual sin esas secciones.
-    Promise.allSettled([obtenerInicioConquistador(), obtenerCuadernilloConquistador()])
-      .then(([resultadoInicio, resultadoCuadernillo]) => {
+    // El cuadernillo y los puntos son un extra: si fallan, el inicio se muestra igual sin esas secciones.
+    Promise.allSettled([obtenerInicioConquistador(), obtenerCuadernilloConquistador(), obtenerPuntos()])
+      .then(([resultadoInicio, resultadoCuadernillo, resultadoPuntos]) => {
         if (!activo) return;
         if (resultadoInicio.status === 'fulfilled') {
           setInicio(resultadoInicio.value);
@@ -140,6 +142,7 @@ export default function DashboardConquiPage() {
           setError(resultadoInicio.reason?.response?.data?.mensaje || 'No pudimos cargar tu inicio. Revisá la conexión e intentá de nuevo.');
         }
         setCuadernillo(resultadoCuadernillo.status === 'fulfilled' ? resumirCuadernillo(resultadoCuadernillo.value) : null);
+        setPuntos(resultadoPuntos.status === 'fulfilled' ? resultadoPuntos.value.yo : null);
       })
       .finally(() => { if (activo) setCargando(false); });
 
@@ -298,10 +301,27 @@ export default function DashboardConquiPage() {
                 <strong>{especialidades}</strong>
                 <ChevronRight className="home-tile__arrow" size={18} aria-hidden="true" />
               </Link>
-              <div className="home-tile">
-                <small>Mi unidad</small>
-                <strong>{perfil.unidad?.nombre || 'Sin asignar'}</strong>
-              </div>
+              {puntos ? (
+                <Link className="home-tile home-tile--link" to="/puntos">
+                  <small>Mis puntos</small>
+                  <strong>{formatearPuntos(puntos.puntos)}</strong>
+                  <span className="home-tile__extra">Puesto {puntos.puesto} de {puntos.participantes}</span>
+                  <ChevronRight className="home-tile__arrow" size={18} aria-hidden="true" />
+                </Link>
+              ) : (
+                <div className="home-tile">
+                  <small>Mi unidad</small>
+                  <strong>{perfil.unidad?.nombre || 'Sin asignar'}</strong>
+                </div>
+              )}
+              {puntos && (
+                <Link className="home-tile home-tile--link home-tile--ancha" to="/puntos">
+                  <small>Mi unidad</small>
+                  <strong>{perfil.unidad?.nombre || 'Sin asignar'}</strong>
+                  {puntos.unidad && <span className="home-tile__extra">{puntos.unidad.puesto}.º en el ranking de unidades</span>}
+                  <ChevronRight className="home-tile__arrow" size={18} aria-hidden="true" />
+                </Link>
+              )}
             </div>
 
             <section className="home-section home-section--salida" aria-labelledby="home-salida">
