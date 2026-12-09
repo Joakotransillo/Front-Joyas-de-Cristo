@@ -39,6 +39,22 @@
   font-size: 15px;
 }
 
+.cal-quien {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 14px 0 0;
+  color: var(--jc-gris);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.cal-quien svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--jc-pino);
+}
+
 /* Botones */
 .cal-btn {
   display: inline-flex;

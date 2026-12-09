@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, EyeOff, MapPin, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, EyeOff, Info, MapPin, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import { obtenerPerfil } from '../services/authService';
 import { obtenerCatalogo } from '../services/directorService';
@@ -258,13 +258,15 @@ function TarjetaEvento({ evento, puedeEditar, onEditar }) {
   );
 }
 
-/** Calendario del club: lo ven consejeros y dirección; la dirección carga y edita los eventos. */
+/** Calendario del club: lo ven consejeros y dirección; el secretario carga y edita los eventos
+ * (la dirección, solo mientras no haya secretario). */
 export default function CalendarioPage() {
   const [perfil, setPerfil] = useState(null);
   const [hoy, setHoy] = useState(isoDia());
   const [mes, setMes] = useState(isoDia().slice(0, 7));
   const [eventos, setEventos] = useState([]);
   const [unidades, setUnidades] = useState([]);
+  const [permiso, setPermiso] = useState({ puedeCargar: false, secretario: null });
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [intento, setIntento] = useState(0);
@@ -274,15 +276,16 @@ export default function CalendarioPage() {
 
   const dias = useMemo(() => grillaDelMes(mes), [mes]);
   const esDireccion = perfil?.rol === 'DIRECTOR';
+  const { puedeCargar, secretario } = permiso;
 
   useEffect(() => {
     obtenerPerfil().then(setPerfil).catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (!esDireccion) return;
+    if (!puedeCargar) return;
     obtenerCatalogo().then((catalogo) => setUnidades(catalogo.unidades)).catch(() => {});
-  }, [esDireccion]);
+  }, [puedeCargar]);
 
   useEffect(() => {
     let activo = true;
@@ -291,6 +294,7 @@ export default function CalendarioPage() {
       .then((datos) => {
         if (!activo) return;
         setEventos(datos.eventos);
+        setPermiso({ puedeCargar: datos.puedeCargar, secretario: datos.secretario });
         if (datos.hoy) setHoy(datos.hoy);
       })
       .catch((fallo) => {
@@ -377,16 +381,29 @@ export default function CalendarioPage() {
           <div>
             <span className="cal-head__eyebrow"><CalendarDays size={16} aria-hidden="true" />Club</span>
             <h1>Calendario</h1>
-            <p>{esDireccion ? 'Cargá las salidas, campamentos y reuniones. Tocá un evento para editarlo.' : 'Las salidas, campamentos y reuniones del club.'}</p>
+            <p>{puedeCargar ? 'Cargá las salidas, campamentos y reuniones. Tocá un evento para editarlo.' : 'Las salidas, campamentos y reuniones del club.'}</p>
           </div>
-          {esDireccion && (
+          {puedeCargar && (
             <button type="button" className="cal-btn cal-btn--primario cal-head__nuevo" onClick={abrirNuevo}>
               <Plus size={18} aria-hidden="true" />Nuevo evento
             </button>
           )}
         </header>
 
-        {formulario && esDireccion && (
+        {esDireccion && !puedeCargar && secretario && (
+          <p className="cal-quien">
+            <Info size={16} aria-hidden="true" />
+            Los eventos los carga el secretario, {secretario.nombre_completo}. Vos ves todo, también los borradores.
+          </p>
+        )}
+        {esDireccion && puedeCargar && (
+          <p className="cal-quien">
+            <Info size={16} aria-hidden="true" />
+            Por ahora los cargás vos porque no hay secretario. Cuando le des el permiso de secretario a un consejero en Usuarios, pasa a cargarlos esa persona.
+          </p>
+        )}
+
+        {formulario && puedeCargar && (
           <FormEvento
             key={formulario.id || 'nuevo'}
             inicial={formulario}
@@ -468,13 +485,13 @@ export default function CalendarioPage() {
                   <CalendarDays size={22} aria-hidden="true" />
                   <p>
                     {diaElegido ? `No hay nada el ${diaCorto(diaElegido)}.` : 'No hay eventos este mes.'}
-                    {esDireccion && ' Cargalo con "Nuevo evento".'}
+                    {puedeCargar && ' Cargalo con "Nuevo evento".'}
                   </p>
                 </div>
               ) : (
                 <ul className="cal-eventos">
                   {lista.map((evento) => (
-                    <TarjetaEvento key={evento.id} evento={evento} puedeEditar={esDireccion} onEditar={abrirEdicion} />
+                    <TarjetaEvento key={evento.id} evento={evento} puedeEditar={puedeCargar} onEditar={abrirEdicion} />
                   ))}
                 </ul>
               )}
