@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, Check, Pencil, RefreshCw, Search, Stethoscope, Trash2, UserCheck, UserCog, UserPlus, UserX, Wallet, X } from 'lucide-react';
+import { BadgeCheck, Check, CircleUser, Pencil, RefreshCw, Search, Stethoscope, Trash2, UserCheck, UserCog, UserPlus, UserX, Wallet, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import FotoPerfil from '../components/FotoPerfil';
@@ -132,6 +132,11 @@ function Fila({ usuario, catalogo, puedeEditar, puedeVerPlanillas, titulares, es
             {usuario.rol === 'CONQUISTADOR' && puedeVerPlanillas && (
               <Link className="us-icon" to={'/planillas-medicas/' + usuario.id} aria-label={'Planilla médica de ' + usuario.nombre_completo} title="Planilla médica">
                 <Stethoscope size={17} aria-hidden="true" />
+              </Link>
+            )}
+            {puedeEditar && (
+              <Link className="us-icon" to={'/perfil/' + usuario.id} aria-label={'Perfil de ' + usuario.nombre_completo} title="Perfil">
+                <CircleUser size={17} aria-hidden="true" />
               </Link>
             )}
             {puedeEditar && (

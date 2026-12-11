@@ -7,8 +7,36 @@
   padding-right: max(20px, env(safe-area-inset-right, 0px));
 }
 
+.cfg-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 18px;
+}
+
+.cfg-perfil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--jc-salvia);
+  color: var(--jc-pino);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.cfg-perfil:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--jc-pino) 40%, transparent);
+  outline-offset: 2px;
+}
+
 .cfg-title {
-  margin: 0 0 18px;
+  margin: 0;
   font-size: 28px;
   font-weight: 600;
 }

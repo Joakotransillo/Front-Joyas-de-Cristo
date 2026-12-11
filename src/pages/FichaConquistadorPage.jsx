@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Check, ChevronDown, ClipboardCheck, Medal, RefreshCw, Undo2 } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, CircleUser, ClipboardCheck, Medal, RefreshCw, Undo2 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import EvaluacionModal from '../components/EvaluacionModal';
@@ -151,7 +151,10 @@ export default function FichaConquistadorPage() {
   return (
     <AppShell perfil={perfil}>
       <div className="fc" style={{ '--clase': color, '--clase-suave': mezclar(color, '#FFFFFF', 0.88) }}>
-        <Link className="fc-volver" to="/clase"><ArrowLeft size={18} aria-hidden="true" />Mi clase</Link>
+        <div className="fc-arriba">
+          <Link className="fc-volver" to="/clase"><ArrowLeft size={18} aria-hidden="true" />Mi clase</Link>
+          <Link className="fc-volver" to={'/perfil/' + conquistador.id}><CircleUser size={18} aria-hidden="true" />Ver perfil</Link>
+        </div>
 
         <header className="fc-head">
           <span className="fc-avatar" aria-hidden="true"><FotoPerfil usuario={conquistador} /></span>
