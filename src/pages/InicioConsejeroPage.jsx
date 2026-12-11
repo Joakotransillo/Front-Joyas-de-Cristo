@@ -115,6 +115,8 @@ export default function InicioConsejeroPage() {
   const sabado = proximoSabado(hoy);
   const esHoy = aIso(sabado) === aIso(hoy);
   const listaTomada = esHoy && unidad.ultima_asistencia === aIso(hoy);
+  // La lista la toman la dirección y el secretario; el resto de los consejeros solo la ve.
+  const tomaLista = perfil?.es_secretario === true;
 
   return (
     <AppShell perfil={perfil}>
@@ -134,15 +136,21 @@ export default function InicioConsejeroPage() {
             <div className="ic-sabado__texto">
               <h2 id="ic-sabado">{esHoy ? 'Hoy es sábado' : `Sábado ${fechaLarga(sabado)}`}</h2>
               <p>
-                {listaTomada
-                  ? 'Ya tomaste la lista de hoy.'
-                  : esHoy ? 'Tomá la lista cuando lleguen.' : 'El sábado tomás la lista desde Asistencia.'}
+                {tomaLista
+                  ? (listaTomada
+                    ? 'Ya se tomó la lista de hoy.'
+                    : esHoy ? 'Si la dirección no está, tomá la lista desde Asistencia.' : 'La lista la toma la dirección; si falta, la tomás vos.')
+                  : (listaTomada
+                    ? 'La dirección ya tomó la lista de hoy.'
+                    : 'La lista la toma la dirección. En Asistencia ves cómo viene tu clase.')}
               </p>
             </div>
-            {esHoy && (
-              <Link className={listaTomada ? 'ic-link' : 'ic-button'} to="/asistencia">
-                {listaTomada ? 'Revisar' : <><ClipboardList size={18} aria-hidden="true" />Tomar asistencia</>}
+            {tomaLista && esHoy && !listaTomada ? (
+              <Link className="ic-button" to="/asistencia">
+                <ClipboardList size={18} aria-hidden="true" />Tomar asistencia
               </Link>
+            ) : (
+              <Link className="ic-link" to="/asistencia">{tomaLista && listaTomada ? 'Revisar' : 'Ver asistencia'}</Link>
             )}
           </section>
 

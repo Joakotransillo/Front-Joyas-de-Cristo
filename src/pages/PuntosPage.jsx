@@ -10,8 +10,7 @@ import './PuntosPage.css';
 const MARCAS = [
   { campo: 'biblia', etiqueta: 'Biblia' },
   { campo: 'cuota', etiqueta: 'Cuota' },
-  { campo: 'panuelo', etiqueta: 'Pañuelo' },
-  { campo: 'tarea', etiqueta: 'Tarea' }
+  { campo: 'panuelo', etiqueta: 'Pañuelo' }
 ];
 
 const sabadosTexto = (cantidad) => `${cantidad} ${cantidad === 1 ? 'sábado' : 'sábados'}`;
@@ -22,7 +21,7 @@ function Puesto({ numero }) {
   return <span className={clase} aria-label={`Puesto ${numero}`}>{numero}</span>;
 }
 
-// "Vino 12 sábados · Biblia 10 · Cuota 8 · Pañuelo 11 · Tarea 6"
+// "Vino 12 sábados · Biblia 10 · Cuota 8 · Pañuelo 11"
 function detalleDe(chico) {
   return [`Vino ${sabadosTexto(chico.presentes)}`, ...MARCAS.map(({ campo, etiqueta }) => `${etiqueta} ${chico.marcas[campo]}`)].join(' · ');
 }
@@ -107,7 +106,7 @@ export default function PuntosPage() {
             )}
           </div>
           <p className="pt-rules">
-            Cada sábado, <b>presente suma 1 punto</b> y <b>Biblia, cuota, pañuelo y tarea suman 0,5</b> cada una.
+            Cada sábado, <b>presente suma 1 punto</b> y <b>Biblia, cuota y pañuelo suman 0,5</b> cada una.
             {datos && (datos.sabados === 0
               ? <> Todavía no se cargó asistencia en {anioMostrado}.</>
               : datos.sabados === 1
