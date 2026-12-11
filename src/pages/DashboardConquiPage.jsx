@@ -296,7 +296,7 @@ export default function DashboardConquiPage() {
 
           <div className="home-col">
             <div className="home-tiles">
-              <Link className="home-tile home-tile--link" to="/medallero">
+              <Link className="home-tile home-tile--link" to="/perfil">
                 <small>Especialidades</small>
                 <strong>{especialidades}</strong>
                 <ChevronRight className="home-tile__arrow" size={18} aria-hidden="true" />

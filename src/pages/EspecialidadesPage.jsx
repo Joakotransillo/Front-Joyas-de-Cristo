@@ -83,9 +83,9 @@ export default function EspecialidadesPage() {
                 ? 'Todavía no completaste ninguna. ¡Elegí la primera!'
                 : `Completaste ${completadas} de ${especialidades.length}.`
               : 'Cada categoría tiene sus especialidades, como en el manual.'}
-            {/* Los conquistadores tienen el medallero en la barra; consejeros y dirección, acá. */}
+            {/* Los conquistadores tienen su perfil en la barra; consejeros y dirección, acá. */}
             {haceEspecialidades && perfil?.rol !== 'CONQUISTADOR' && (
-              <> <Link className="esp-head__link" to="/medallero">Ver tu medallero</Link></>
+              <> <Link className="esp-head__link" to="/perfil">Ver tus parches</Link></>
             )}
           </p>
         </header>

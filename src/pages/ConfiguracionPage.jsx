@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check, ChevronDown, Eye, EyeOff, KeyRound, LogOut, RefreshCw } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Camera, Check, ChevronDown, ChevronRight, CircleUser, Eye, EyeOff, KeyRound, LogOut, RefreshCw } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import FotoPerfil from '../components/FotoPerfil';
 import { actualizarPerfil, cambiarContrasena, cerrarSesion, obtenerPerfil } from '../services/authService';
@@ -246,7 +246,10 @@ export default function ConfiguracionPage() {
   return (
     <AppShell perfil={perfil}>
       <div className="cfg">
-        <h1 className="cfg-title">Configuración</h1>
+        <div className="cfg-top">
+          <h1 className="cfg-title">Configuración</h1>
+          <Link className="cfg-perfil" to="/perfil"><CircleUser size={17} aria-hidden="true" />Ver mi perfil<ChevronRight size={16} aria-hidden="true" /></Link>
+        </div>
 
         <section className="cfg-profile" aria-label="Tu cuenta">
           <button

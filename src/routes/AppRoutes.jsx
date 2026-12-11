@@ -7,7 +7,7 @@ import ConfiguracionPage from '../pages/ConfiguracionPage';
 import EspecialidadesPage from '../pages/EspecialidadesPage';
 import EspecialidadDetallePage from '../pages/EspecialidadDetallePage';
 import EspecialidadesCategoriaPage from '../pages/EspecialidadesCategoriaPage';
-import MedalleroPage from '../pages/MedalleroPage';
+import PerfilPage from '../pages/PerfilPage';
 import PuntosPage from '../pages/PuntosPage';
 import FichaConquistadorPage from '../pages/FichaConquistadorPage';
 import ClasePage from '../pages/ClasePage';
@@ -39,11 +39,13 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute rolesPermitidos={ROLES_PLATAFORMA} />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/configuracion" element={<ConfiguracionPage />} />
-        <Route path="/perfil" element={<Navigate to="/configuracion" replace />} />
+        {/* Perfil propio y de otros (quién ve a quién lo decide el back). */}
+        <Route path="/perfil" element={<PerfilPage />} />
+        <Route path="/perfil/:id" element={<PerfilPage />} />
         <Route path="/especialidades" element={<EspecialidadesPage />} />
         <Route path="/especialidades/categoria/:sigla" element={<EspecialidadesCategoriaPage />} />
         <Route path="/especialidades/:id" element={<EspecialidadDetallePage />} />
-        <Route path="/medallero" element={<MedalleroPage />} />
+        <Route path="/medallero" element={<Navigate to="/perfil" replace />} />
         <Route path="/puntos" element={<PuntosPage />} />
       </Route>
 

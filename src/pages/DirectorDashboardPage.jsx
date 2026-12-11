@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, Compass, Gem, Medal, PenLine, RefreshCw, TrendingUp, Users, Wallet } from 'lucide-react';
+import { Award, CalendarCheck, ChevronRight, Compass, Medal, RefreshCw, TrendingUp, Users, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import CurvasDeNivel from '../components/CurvasDeNivel';
@@ -22,13 +22,24 @@ function sabadoCorto(texto) {
 }
 
 // Indicador con un ícono de trazo fino y el número que cuenta al aparecer.
-function Indicador({ etiqueta, valor, sufijo = '', Icono }) {
-  const visible = useContador(valor);
+// Un número del club. Los porcentajes llevan una barrita; si todavía no hay datos se ve una raya.
+function Indicador({ etiqueta, valor, porcentaje = false, nota, Icono }) {
+  const sinDatos = valor === null || valor === undefined;
+  const visible = useContador(sinDatos ? 0 : valor);
+  const sufijo = porcentaje ? '%' : '';
   return (
-    <div className="dd-kpi jc-ficha">
+    <div className={porcentaje ? 'dd-kpi dd-kpi--pct jc-ficha' : 'dd-kpi jc-ficha'}>
       <Icono className="dd-kpi__icon" size={20} strokeWidth={1.8} aria-hidden="true" />
       <small>{etiqueta}</small>
-      <strong aria-label={`${valor}${sufijo}`}><span aria-hidden="true">{visible}{sufijo}</span></strong>
+      {sinDatos ? (
+        <strong aria-label="Sin datos todavía">—</strong>
+      ) : (
+        <strong aria-label={`${valor}${sufijo}`}><span aria-hidden="true">{visible}{sufijo}</span></strong>
+      )}
+      {porcentaje && (
+        <span className="dd-kpi__barra" aria-hidden="true"><i style={{ width: (sinDatos ? 0 : valor) + '%' }} /></span>
+      )}
+      {nota && <span className="dd-kpi__nota">{nota}</span>}
     </div>
   );
 }
@@ -167,12 +178,12 @@ export default function DirectorDashboardPage() {
           {esDirector && <ProximoEvento />}
 
           <section className="dd-kpis" aria-label="Indicadores del club">
-            <Indicador etiqueta="Conquistadores" valor={totales.conquistadores} Icono={Users} />
-            <Indicador etiqueta="Avance promedio" valor={totales.avance_promedio} sufijo="%" Icono={TrendingUp} />
-            <Indicador etiqueta="Requisitos firmados" valor={totales.requisitos_firmados} Icono={PenLine} />
-            <Indicador etiqueta="Especialidades" valor={totales.especialidades_completadas} Icono={Medal} />
+            <Indicador etiqueta="Avance del cuadernillo" valor={totales.avance_promedio} porcentaje nota="Promedio de los chicos" Icono={TrendingUp} />
+            <Indicador etiqueta="Asistencia del año" valor={totales.asistencia_anio} porcentaje nota="Sábados que vinieron" Icono={CalendarCheck} />
+            <Indicador etiqueta="Con especialidades" valor={totales.con_especialidad} porcentaje nota="Tienen al menos una" Icono={Medal} />
+            <Indicador etiqueta="Investidos este año" valor={totales.investidos_anio} porcentaje nota={`Completaron una clase en ${new Date().getFullYear()}`} Icono={Award} />
+            <Indicador etiqueta="Conquistadores" valor={totales.conquistadores} nota={`En ${totales.unidades} ${totales.unidades === 1 ? 'unidad' : 'unidades'}`} Icono={Users} />
             <Indicador etiqueta="Consejeros" valor={totales.consejeros} Icono={Compass} />
-            <Indicador etiqueta="Unidades" valor={totales.unidades} Icono={Gem} />
           </section>
 
           <div className="dd-grid">

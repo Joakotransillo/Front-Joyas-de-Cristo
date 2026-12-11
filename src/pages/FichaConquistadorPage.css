@@ -20,6 +20,13 @@
   text-decoration: none;
 }
 
+.fc-arriba {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 /* Encabezado: foto grande, nombre y datos */
 .fc-head {
   display: flex;
