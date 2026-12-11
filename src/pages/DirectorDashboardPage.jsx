@@ -223,7 +223,7 @@ export default function DirectorDashboardPage() {
             <section className="dd-card dd-card--wide jc-ficha" aria-labelledby="dd-asistencia">
               <h2 id="dd-asistencia">Asistencia de los sábados</h2>
               {asistencia.length === 0 ? (
-                <p className="dd-note">Todavía no se cargó asistencia. Cuando los consejeros o la secretaría la tomen, aparece acá.</p>
+                <p className="dd-note">Todavía no se cargó asistencia. Cuando la tomes desde Asistencia, aparece acá.</p>
               ) : (
                 <>
                   <p className="dd-card__sub">Porcentaje de presentes. Tocá un sábado para ver el detalle.</p>
@@ -253,7 +253,6 @@ export default function DirectorDashboardPage() {
                         <li><b>{elegido.biblia}%</b> con Biblia</li>
                         <li><b>{elegido.cuota}%</b> pagaron cuota</li>
                         <li><b>{elegido.panuelo}%</b> con pañuelo</li>
-                        <li><b>{elegido.tarea}%</b> hicieron la tarea</li>
                       </ul>
                     </div>
                   )}

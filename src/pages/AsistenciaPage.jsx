@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CalendarDays, Check, ClipboardList, Coins, NotebookPen, RefreshCw, Ribbon, Trophy, UserCheck } from 'lucide-react';
+import { BookOpen, CalendarDays, Check, ClipboardList, Coins, RefreshCw, Ribbon, Search, Trophy, UserCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
+import AsistenciaDeMiClase from '../components/AsistenciaDeMiClase';
 import FotoPerfil from '../components/FotoPerfil';
 import { guardarAsistencia, obtenerAsistencia } from '../services/asistenciaService';
 import { obtenerPerfil } from '../services/authService';
@@ -12,11 +13,10 @@ import './AsistenciaPage.css';
 const MARCAS = [
   { campo: 'biblia', etiqueta: 'Biblia', Icono: BookOpen },
   { campo: 'cuota', etiqueta: 'Cuota', Icono: Coins },
-  { campo: 'panuelo', etiqueta: 'Pañuelo', Icono: Ribbon },
-  { campo: 'tarea', etiqueta: 'Tarea', Icono: NotebookPen }
+  { campo: 'panuelo', etiqueta: 'Pañuelo', Icono: Ribbon }
 ];
 
-const VACIO = { presente: false, biblia: false, cuota: false, panuelo: false, tarea: false };
+const VACIO = { presente: false, biblia: false, cuota: false, panuelo: false };
 
 const aTexto = (fecha) => fecha.getFullYear() + '-' + String(fecha.getMonth() + 1).padStart(2, '0') + '-' + String(fecha.getDate()).padStart(2, '0');
 
@@ -33,10 +33,12 @@ function fechaLarga(texto) {
   return largo.charAt(0).toUpperCase() + largo.slice(1);
 }
 
-export default function AsistenciaPage() {
-  const [perfil, setPerfil] = useState(null);
+const sinTildes = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Planilla del sábado con todos los chicos, agrupados por unidad. La usan la dirección y el secretario. */
+function PlanillaAsistencia({ perfil }) {
   const [fecha, setFecha] = useState(ultimoSabado);
-  const [unidadId, setUnidadId] = useState(null);
+  const [busqueda, setBusqueda] = useState('');
   const [planilla, setPlanilla] = useState(null);
   const [marcas, setMarcas] = useState({});
   const [cambios, setCambios] = useState(false);
@@ -48,16 +50,12 @@ export default function AsistenciaPage() {
   const [aviso, setAviso] = useState('');
 
   useEffect(() => {
-    obtenerPerfil().then(setPerfil).catch(() => {});
-  }, []);
-
-  useEffect(() => {
     let activo = true;
     setCargando(true);
     setError('');
     setAviso('');
     setErrorGuardado('');
-    obtenerAsistencia({ fecha, unidadId })
+    obtenerAsistencia({ fecha })
       .then((datos) => {
         if (!activo) return;
         setPlanilla(datos);
@@ -69,7 +67,7 @@ export default function AsistenciaPage() {
       })
       .finally(() => { if (activo) setCargando(false); });
     return () => { activo = false; };
-  }, [fecha, unidadId, intento]);
+  }, [fecha, intento]);
 
   // Avisa antes de salir si hay cambios sin guardar.
   useEffect(() => {
@@ -99,7 +97,7 @@ export default function AsistenciaPage() {
         // Al marcar ausente se limpian las demás marcas.
         return { ...actuales, [id]: actual.presente ? { ...VACIO } : { ...actual, presente: true } };
       }
-      // Marcar Biblia, cuota, pañuelo o tarea implica que vino.
+      // Marcar Biblia, cuota o pañuelo implica que vino.
       return { ...actuales, [id]: { ...actual, presente: true, [campo]: !actual[campo] } };
     });
   };
@@ -123,7 +121,6 @@ export default function AsistenciaPage() {
     try {
       const respuesta = await guardarAsistencia({
         fecha,
-        unidadId: planilla.unidad?.id,
         registros: conquistadores.map((item) => ({ conquistador_id: item.id, ...(marcas[item.id] || VACIO) }))
       });
       setCambios(false);
@@ -136,7 +133,18 @@ export default function AsistenciaPage() {
     }
   };
 
-  const unidades = planilla?.unidades || [];
+  // Los chicos que coinciden con la búsqueda, agrupados por unidad (en el orden que manda el servidor).
+  const grupos = useMemo(() => {
+    const texto = sinTildes(busqueda.trim());
+    const mapa = new Map();
+    conquistadores.forEach((item) => {
+      if (texto && !sinTildes(item.nombre_completo).includes(texto)) return;
+      const clave = item.unidad ? item.unidad.id : 'sin-unidad';
+      if (!mapa.has(clave)) mapa.set(clave, { clave, nombre: item.unidad ? 'Unidad ' + item.unidad.nombre : 'Sin unidad', items: [] });
+      mapa.get(clave).items.push(item);
+    });
+    return [...mapa.values()];
+  }, [conquistadores, busqueda]);
 
   return (
     <AppShell perfil={perfil}>
@@ -146,11 +154,7 @@ export default function AsistenciaPage() {
             <span className="as-head__eyebrow"><ClipboardList size={16} aria-hidden="true" />Asistencia</span>
             <Link className="as-link as-link--puntos" to="/puntos"><Trophy size={16} aria-hidden="true" />Ver puntos</Link>
           </div>
-          <h1>
-            {planilla?.clase
-              ? 'Clase ' + planilla.clase.nombre
-              : planilla?.unidad ? 'Unidad ' + planilla.unidad.nombre : 'Asistencia del sábado'}
-          </h1>
+          <h1>Asistencia del sábado</h1>
 
           <div className="as-filters">
             <label className="as-date">
@@ -166,20 +170,17 @@ export default function AsistenciaPage() {
             <span className="as-date__text">{fechaLarga(fecha)}</span>
           </div>
 
-          {unidades.length > 1 && (
-            <div className="as-units" role="group" aria-label="Unidad">
-              {unidades.map((unidad) => (
-                <button
-                  key={unidad.id}
-                  type="button"
-                  className={planilla?.unidad?.id === unidad.id ? 'is-on' : ''}
-                  aria-pressed={planilla?.unidad?.id === unidad.id}
-                  onClick={() => cambiarFiltro(() => setUnidadId(unidad.id))}
-                >
-                  {unidad.nombre}
-                </button>
-              ))}
-            </div>
+          {conquistadores.length > 0 && (
+            <label className="as-search">
+              <Search size={18} aria-hidden="true" />
+              <span className="sr-only">Buscar</span>
+              <input
+                type="search"
+                placeholder="Buscar un conquistador"
+                value={busqueda}
+                onChange={(event) => setBusqueda(event.target.value)}
+              />
+            </label>
           )}
         </header>
 
@@ -193,7 +194,7 @@ export default function AsistenciaPage() {
             </button>
           </div>
         ) : conquistadores.length === 0 ? (
-          <div className="as-empty"><p>{planilla?.clase ? 'Tu clase' : 'Esta unidad'} todavía no tiene conquistadores.</p></div>
+          <div className="as-empty"><p>Todavía no hay conquistadores activos en el club.</p></div>
         ) : (
           <>
             <div className="as-summary">
@@ -211,8 +212,15 @@ export default function AsistenciaPage() {
 
             {aviso && <p className="as-aviso" role="status"><Check size={18} aria-hidden="true" />{aviso}</p>}
 
+            {grupos.length === 0 && <p className="as-nadie">Nadie coincide con “{busqueda.trim()}”.</p>}
+            {grupos.map((grupo) => (
+            <section key={grupo.clave} className="as-group" aria-label={grupo.nombre}>
+            <h2 className="as-group__title">
+              {grupo.nombre}
+              <small>{grupo.items.filter((item) => (marcas[item.id] || VACIO).presente).length}/{grupo.items.length} presentes</small>
+            </h2>
             <ul className="as-list">
-              {conquistadores.map((item) => {
+              {grupo.items.map((item) => {
                 const marca = marcas[item.id] || VACIO;
                 return (
                   <li key={item.id} className={marca.presente ? 'as-row is-in' : 'as-row'} style={{ '--clase': colorDeClase(item.clase) }}>
@@ -221,9 +229,7 @@ export default function AsistenciaPage() {
                       <div>
                         <strong>{item.nombre_completo}</strong>
                         <span>
-                          {planilla.clase
-                            ? (item.unidad ? 'Unidad ' + item.unidad.nombre : 'Sin unidad')
-                            : (item.clase ? 'Clase ' + item.clase.nombre : 'Sin clase')}
+                          {item.clase ? 'Clase ' + item.clase.nombre : 'Sin clase'}
                         </span>
                       </div>
                     </div>
@@ -255,6 +261,8 @@ export default function AsistenciaPage() {
                 );
               })}
             </ul>
+            </section>
+            ))}
 
             <div className="as-foot">
               {errorGuardado && <p className="as-error" role="alert">{errorGuardado}</p>}
@@ -270,4 +278,41 @@ export default function AsistenciaPage() {
       </div>
     </AppShell>
   );
+}
+
+/**
+ * Asistencia: la dirección y el secretario toman la lista de todo el club;
+ * los demás consejeros ven cómo viene su clase, sin cargar nada.
+ */
+export default function AsistenciaPage() {
+  const [perfil, setPerfil] = useState(null);
+  const [errorPerfil, setErrorPerfil] = useState(false);
+  const [intento, setIntento] = useState(0);
+
+  useEffect(() => {
+    setErrorPerfil(false);
+    obtenerPerfil().then(setPerfil).catch(() => setErrorPerfil(true));
+  }, [intento]);
+
+  if (!perfil) {
+    return (
+      <AppShell perfil={null}>
+        <div className="as">
+          {errorPerfil ? (
+            <div className="as-state">
+              <p role="alert">No pudimos cargar tu cuenta. Revisá la conexión e intentá de nuevo.</p>
+              <button type="button" className="as-button" onClick={() => setIntento((actual) => actual + 1)}>
+                <RefreshCw size={18} aria-hidden="true" />Intentar de nuevo
+              </button>
+            </div>
+          ) : (
+            <div className="as-state" role="status"><span className="as-spinner" aria-hidden="true" />Cargando...</div>
+          )}
+        </div>
+      </AppShell>
+    );
+  }
+
+  const tomaLista = perfil.rol === 'DIRECTOR' || perfil.es_secretario === true;
+  return tomaLista ? <PlanillaAsistencia perfil={perfil} /> : <AsistenciaDeMiClase perfil={perfil} />;
 }
