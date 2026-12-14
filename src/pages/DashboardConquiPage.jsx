@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronRight, Megaphone, PenLine, RefreshCw, Tent, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
+import AccesoBiblioteca from '../components/AccesoBiblioteca';
 import FotoPerfil from '../components/FotoPerfil';
 import CampScene, { PALETAS } from '../components/CampScene';
 import useMomentoDelDia from '../hooks/useMomentoDelDia';
@@ -323,6 +324,8 @@ export default function DashboardConquiPage() {
                 </Link>
               )}
             </div>
+
+            <AccesoBiblioteca />
 
             <section className="home-section home-section--salida" aria-labelledby="home-salida">
               <h2 id="home-salida">Próxima salida</h2>

@@ -47,7 +47,8 @@
 .dd-alert + .dd-kpis,
 .dd-alert + .dd-alert,
 .dd-alert + .pe,
-.pe + .dd-kpis {
+.pe + .dd-kpis,
+.acceso-bib + .dd-kpis {
   margin-top: 14px;
 }
 
