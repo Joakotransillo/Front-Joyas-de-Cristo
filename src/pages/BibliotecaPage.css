@@ -159,52 +159,225 @@
   cursor: default;
 }
 
-/* Filtro por categoría */
-.bib-chips {
+/* Buscador */
+.bib-buscar {
   display: flex;
-  gap: 8px;
-  margin: 14px calc(-1 * max(20px, env(safe-area-inset-left, 0px))) 0;
-  padding: 2px max(20px, env(safe-area-inset-left, 0px)) 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.bib-chips::-webkit-scrollbar {
-  display: none;
-}
-
-.bib-chip {
-  display: inline-flex;
-  flex: none;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 18px;
   padding: 0 14px;
   border: 1.5px solid var(--jc-borde);
-  border-radius: 999px;
+  border-radius: 14px;
   background: var(--jc-blanco);
+  color: var(--jc-gris);
+}
+
+.bib-buscar:focus-within {
+  border-color: var(--jc-pino);
+}
+
+.bib-buscar input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
   color: var(--jc-tinta);
   font: inherit;
-  font-size: 15px;
-  cursor: pointer;
-  white-space: nowrap;
+  font-size: 16px;
+  outline: none;
 }
 
-.bib-chip span {
+.bib-buscar button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--jc-fondo);
   color: var(--jc-gris);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
 
-.bib-chip.is-on {
-  border-color: var(--jc-pino);
-  background: var(--jc-pino);
-  color: #fff;
+.bib-resultados {
+  margin: 0 0 4px;
+  color: var(--jc-gris);
+  font-size: 15px;
+}
+
+.bib-resultados + .bib-libros,
+.bib-libros + .bib-videos {
+  margin-top: 18px;
+}
+
+/* Tarjetas de categoría con su ilustración (como en especialidades) */
+.bib-categorias {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bib-categoria {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--jc-borde);
+  border-radius: 18px;
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+  text-decoration: none;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .bib-categoria:hover {
+    box-shadow: 0 6px 18px rgba(30, 42, 36, 0.16);
+    transform: translateY(-2px);
+  }
+}
+
+.bib-categoria:focus-visible {
+  outline: 3px solid var(--jc-fogata);
+  outline-offset: 2px;
+}
+
+.bib-categoria__escena {
+  display: block;
+  height: 116px;
+}
+
+.bib-categoria__escena svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bib-categoria__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 12px;
+}
+
+.bib-categoria__texto strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.bib-categoria__texto small {
+  color: var(--jc-gris);
+  font-size: 14px;
+}
+
+/* Pantalla de una categoría: ilustración arriba y hoja que sube sobre ella */
+.bib--categoria {
+  padding-top: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.bib-portada {
+  position: relative;
+  height: 190px;
+  overflow: hidden;
+}
+
+.bib-portada__escena {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bib-volver {
+  position: absolute;
+  top: 16px;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--jc-tinta);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.bib-volver:focus-visible {
+  outline: 3px solid var(--jc-fogata);
+  outline-offset: 2px;
+}
+
+.bib-hoja {
+  position: relative;
+  margin-top: -20px;
+  padding: 20px max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
+  border-radius: 22px 22px 0 0;
+  background: var(--jc-fondo);
+}
+
+.bib-hoja__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bib-hoja__head h1 {
+  margin: 8px 0 4px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.bib-hoja__head p {
+  margin: 0;
+  color: var(--jc-gris);
+  font-size: 15px;
+}
+
+.bib-hoja .bib-libros,
+.bib-hoja .bib-videos {
+  margin-top: 20px;
+}
+
+/* Carga o error a pantalla completa */
+.bib--estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60vh;
+  color: var(--jc-gris);
+  text-align: center;
+}
+
+.bib--estado h1 {
+  margin: 0;
+  color: var(--jc-tinta);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.bib-estado__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.bib-link {
+  color: var(--jc-pino);
+  font-size: 15px;
   font-weight: 500;
-}
-
-.bib-chip.is-on span {
-  color: rgba(255, 255, 255, 0.8);
 }
 
 /* Libros: tapa generada con el color de la categoría */
@@ -257,6 +430,26 @@
   box-shadow: 0 2px 4px rgba(28, 36, 32, 0.12), 0 8px 18px rgba(28, 36, 32, 0.1);
   color: #fff;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bib-tapa--foto {
+  padding: 0;
+  background: var(--jc-salvia);
+}
+
+.bib-tapa--foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bib-tapa--cargando {
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--jc-salvia);
 }
 
 .bib-tapa__titulo {
@@ -598,6 +791,64 @@
   cursor: pointer;
 }
 
+.bib-portada-editor {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--jc-fondo);
+}
+
+.bib-portada-editor__vista {
+  flex: none;
+  width: 96px;
+}
+
+.bib-portada-editor__vista .bib-tapa {
+  padding: 8px 6px 6px 12px;
+}
+
+.bib-portada-editor__vista .bib-tapa__titulo {
+  font-size: 11px;
+}
+
+.bib-portada-editor__acciones {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bib-portada-editor__acciones strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bib-portada-editor__acciones small {
+  margin-bottom: 4px;
+  color: var(--jc-gris);
+  font-size: 13px;
+}
+
+.bib-portada-editor__imagen {
+  position: relative;
+  overflow: hidden;
+}
+
+.bib-portada-editor__imagen input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.bib-portada-editor__acciones .bib-btn--quieto {
+  padding-left: 4px;
+}
+
 .bib-form__miniatura {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -769,6 +1020,34 @@
   to { transform: rotate(360deg); }
 }
 
+@media (min-width: 900px) {
+  .bib-categorias {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .bib-categoria__escena {
+    height: 136px;
+  }
+
+  .bib--categoria {
+    padding-top: 24px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .bib-portada {
+    height: 240px;
+    border-radius: 22px;
+  }
+
+  .bib-hoja {
+    margin-top: -28px;
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+
 @media (max-width: 480px) {
   .bib-libros {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -789,6 +1068,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bib-tapa,
+  .bib-categoria,
   .bib-video__miniatura img,
   .bib-modal {
     transition: none;

@@ -9,6 +9,7 @@ import EspecialidadDetallePage from '../pages/EspecialidadDetallePage';
 import EspecialidadesCategoriaPage from '../pages/EspecialidadesCategoriaPage';
 import PerfilPage from '../pages/PerfilPage';
 import BibliotecaPage from '../pages/BibliotecaPage';
+import BibliotecaCategoriaPage from '../pages/BibliotecaCategoriaPage';
 import PuntosPage from '../pages/PuntosPage';
 import FichaConquistadorPage from '../pages/FichaConquistadorPage';
 import ClasePage from '../pages/ClasePage';
@@ -50,6 +51,7 @@ export default function AppRoutes() {
         <Route path="/puntos" element={<PuntosPage />} />
         {/* Libros y videos del club: la ven todos; cargan la dirección y el secretario. */}
         <Route path="/biblioteca" element={<BibliotecaPage />} />
+        <Route path="/biblioteca/:seccion/:id" element={<BibliotecaCategoriaPage />} />
       </Route>
 
       {/* Cuadernillo privado para conquistadores. */}

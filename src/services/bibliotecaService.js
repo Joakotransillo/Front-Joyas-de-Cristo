@@ -35,6 +35,42 @@ export async function subirLibro({ archivo, titulo, categoriaId, descripcion }) 
   return data.libro;
 }
 
+// Portadas ya descargadas, por libro: { version, promesa }. Cada una se pide una sola vez.
+const portadas = new Map();
+
+/** URL local (blob:) de la portada del libro, o null si no tiene o falla. */
+export function obtenerUrlPortada(id, version) {
+  if (!id || version === null || version === undefined) return Promise.resolve(null);
+  const guardada = portadas.get(id);
+  if (guardada && guardada.version === version) return guardada.promesa;
+
+  const promesa = api.get('/biblioteca/libros/' + encodeURIComponent(id) + '/portada', { responseType: 'blob', params: { v: version } })
+    .then(({ data }) => URL.createObjectURL(data))
+    .catch(() => null);
+  if (guardada) guardada.promesa.then((url) => url && URL.revokeObjectURL(url));
+  portadas.set(id, { version, promesa });
+  return promesa;
+}
+
+/** Cambia la portada (un JPEG ya achicado). Devuelve el libro actualizado. */
+export async function cambiarPortada(id, imagen) {
+  const { data } = await api.put('/biblioteca/libros/' + encodeURIComponent(id) + '/portada', imagen, {
+    headers: { 'Content-Type': imagen.type || 'image/jpeg' }
+  });
+  return data.libro;
+}
+
+export async function quitarPortada(id) {
+  const { data } = await api.delete('/biblioteca/libros/' + encodeURIComponent(id) + '/portada');
+  return data.libro;
+}
+
+/** El PDF como Blob (para armar la portada de un libro que ya estaba subido). */
+export async function obtenerPdfLibro(id) {
+  const { data } = await api.get('/biblioteca/libros/' + encodeURIComponent(id) + '/archivo', { responseType: 'blob' });
+  return data;
+}
+
 export async function editarLibro(id, cambios) {
   const { data } = await api.patch('/biblioteca/libros/' + encodeURIComponent(id), cambios);
   return data.libro;
