@@ -8,6 +8,7 @@ import EspecialidadesPage from '../pages/EspecialidadesPage';
 import EspecialidadDetallePage from '../pages/EspecialidadDetallePage';
 import EspecialidadesCategoriaPage from '../pages/EspecialidadesCategoriaPage';
 import PerfilPage from '../pages/PerfilPage';
+import BibliotecaPage from '../pages/BibliotecaPage';
 import PuntosPage from '../pages/PuntosPage';
 import FichaConquistadorPage from '../pages/FichaConquistadorPage';
 import ClasePage from '../pages/ClasePage';
@@ -47,6 +48,8 @@ export default function AppRoutes() {
         <Route path="/especialidades/:id" element={<EspecialidadDetallePage />} />
         <Route path="/medallero" element={<Navigate to="/perfil" replace />} />
         <Route path="/puntos" element={<PuntosPage />} />
+        {/* Libros y videos del club: la ven todos; cargan la dirección y el secretario. */}
+        <Route path="/biblioteca" element={<BibliotecaPage />} />
       </Route>
 
       {/* Cuadernillo privado para conquistadores. */}

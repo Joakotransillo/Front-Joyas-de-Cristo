@@ -1,4 +1,4 @@
-import { BookOpen, CircleUser, CalendarDays, ClipboardList, House, Inbox, LayoutDashboard, Medal, Settings, Stethoscope, Trophy, UserCog, Users, Wallet } from 'lucide-react';
+import { BookOpen, CircleUser, CalendarDays, ClipboardList, House, Inbox, LayoutDashboard, Library, Medal, Settings, Stethoscope, Trophy, UserCog, Users, Wallet } from 'lucide-react';
 import { Link, NavLink, useOutletContext } from 'react-router-dom';
 import brandLogo from '../assets/joyas-de-cristo-logo-256.png';
 import { temaParaPerfil } from '../styles/temaClase';
@@ -29,6 +29,8 @@ const SECCIONES = [
   { to: '/especialidades', etiqueta: 'Especialidades', Icono: Medal, barra: ['CONQUISTADOR', 'CONSEJERO'] },
   // Consejeros y dirección también hacen especialidades; en el celular llegan desde Especialidades.
   // Su perfil: clases completadas y parches de especialidades (antes, el Medallero).
+  // En el celular se llega desde el inicio (la barra ya tiene cinco secciones).
+  { to: '/biblioteca', etiqueta: 'Biblioteca', Icono: Library, roles: ['CONQUISTADOR', 'CONSEJERO', 'DIRECTOR'], barra: [] },
   { to: '/perfil', etiqueta: 'Mi perfil', corta: 'Perfil', Icono: CircleUser, roles: ['CONQUISTADOR', 'CONSEJERO', 'DIRECTOR'], barra: ['CONQUISTADOR'] }
 ];
 // En la barra del celular se usa la etiqueta corta para que entren las cinco secciones.

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BadgeCheck, CalendarCheck, Check, ChevronRight, ClipboardList, Inbox, LayoutDashboard, Medal, PenLine, RefreshCw, Stethoscope, TrendingUp, UserCog, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
+import AccesoBiblioteca from '../components/AccesoBiblioteca';
 import CurvasDeNivel from '../components/CurvasDeNivel';
 import EscenaEncabezado from '../components/EscenaEncabezado';
 import FotoPerfil from '../components/FotoPerfil';
@@ -155,6 +156,7 @@ export default function InicioConsejeroPage() {
           </section>
 
           <ProximoEvento />
+          <AccesoBiblioteca />
 
           {(perfil?.es_secretario || perfil?.es_tesorero) && (
             // El secretario y el tesorero no tienen estas secciones en la barra del celular: entran desde acá.

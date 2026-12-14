@@ -1,0 +1,53 @@
+.acceso-bib {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--jc-borde);
+  border-radius: 14px;
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+  font-family: var(--jc-letra);
+  text-decoration: none;
+}
+
+.acceso-bib__icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--jc-salvia);
+  color: var(--jc-pino);
+}
+
+.acceso-bib__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.acceso-bib__texto strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.acceso-bib__texto small {
+  color: var(--jc-gris);
+  font-size: 13px;
+}
+
+.acceso-bib > svg {
+  flex: none;
+  color: var(--jc-gris);
+}
+
+/* En la computadora está en el menú lateral. */
+@media (min-width: 900px) {
+  .acceso-bib {
+    display: none;
+  }
+}
