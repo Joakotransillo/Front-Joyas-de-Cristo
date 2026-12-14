@@ -78,6 +78,9 @@ export default function BibliotecaPage() {
   const cuentasLibros = useMemo(() => contarPorCategoria(libros), [libros]);
   const cuentasVideos = useMemo(() => contarPorCategoria(videos), [videos]);
   const puedeEditar = datos?.puedeEditar === true;
+  // La videoteca sin categorías ni videos solo la ve quien la puede armar.
+  const hayVideoteca = categoriasVideos.length > 0 || videos.length > 0;
+  const mostrarVideoteca = hayVideoteca || puedeEditar;
 
   const buscando = busqueda.trim() !== '';
   const coincide = (item) => {
@@ -113,7 +116,7 @@ export default function BibliotecaPage() {
         <header className="bib-head">
           <span className="bib-head__eyebrow"><Library size={16} aria-hidden="true" />Club</span>
           <h1>Biblioteca</h1>
-          <p>Elegí una categoría para ver los libros y los videos del club.</p>
+          <p>{hayVideoteca ? 'Elegí una categoría para ver los libros y los videos del club.' : 'Elegí una categoría para ver los libros del club.'}</p>
         </header>
 
         {aviso && <p className="bib-aviso" role="status">{aviso}</p>}
@@ -130,7 +133,7 @@ export default function BibliotecaPage() {
             <label className="bib-buscar">
               <Search size={18} aria-hidden="true" />
               <span className="sr-only">Buscar en la biblioteca</span>
-              <input type="search" placeholder="Buscar un libro o un video" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} />
+              <input type="search" placeholder={hayVideoteca ? 'Buscar un libro o un video' : 'Buscar un libro'} value={busqueda} onChange={(event) => setBusqueda(event.target.value)} />
               {buscando && (
                 <button type="button" onClick={() => setBusqueda('')} aria-label="Borrar búsqueda"><X size={16} aria-hidden="true" /></button>
               )}
@@ -209,6 +212,7 @@ export default function BibliotecaPage() {
                   )}
                 </section>
 
+                {mostrarVideoteca && (
                 <section className="bib-seccion" aria-labelledby="bib-videos">
                   <div className="bib-seccion__head">
                     <h2 id="bib-videos"><Clapperboard size={20} aria-hidden="true" />Videoteca</h2>
@@ -224,11 +228,15 @@ export default function BibliotecaPage() {
                     )}
                   </div>
                   {categoriasVideos.length === 0 ? (
-                    <div className="bib-state bib-state--vacio"><Clapperboard size={22} aria-hidden="true" /><p>Todavía no hay categorías de videos.</p></div>
+                    <div className="bib-state bib-state--vacio">
+                      <Clapperboard size={22} aria-hidden="true" />
+                      <p>La videoteca todavía está vacía y los chicos no la ven. Cuando quieran sumar videos, creá una categoría desde <strong>Categorías</strong>.</p>
+                    </div>
                   ) : (
                     <GrillaCategorias categorias={categoriasVideos} cuentas={cuentasVideos} seccion="VIDEOS" />
                   )}
                 </section>
+                )}
               </>
             )}
           </>

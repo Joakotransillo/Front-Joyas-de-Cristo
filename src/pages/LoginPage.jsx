@@ -143,7 +143,7 @@ export default function LoginPage() {
         <ul className="lg-intro__list">
           <li><BookOpen size={18} aria-hidden="true" />Tu cuadernillo de clase</li>
           <li><Medal size={18} aria-hidden="true" />Tus especialidades</li>
-          <li><Library size={18} aria-hidden="true" />Libros y videos del club</li>
+          <li><Library size={18} aria-hidden="true" />Biblioteca del club</li>
         </ul>
       )}
     >

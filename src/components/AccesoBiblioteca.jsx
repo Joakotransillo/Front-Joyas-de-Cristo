@@ -11,8 +11,8 @@ export default function AccesoBiblioteca() {
     <Link className="acceso-bib jc-ficha" to="/biblioteca">
       <span className="acceso-bib__icono" aria-hidden="true"><Library size={20} /></span>
       <span className="acceso-bib__texto">
-        <strong>Biblioteca y videoteca</strong>
-        <small>Libros, manuales y videos del club</small>
+        <strong>Biblioteca</strong>
+        <small>Cursos de lectura, Elena de White y más</small>
       </span>
       <ChevronRight size={18} aria-hidden="true" />
     </Link>

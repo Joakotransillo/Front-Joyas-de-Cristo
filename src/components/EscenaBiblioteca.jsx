@@ -130,6 +130,57 @@ const ESCENAS = {
       </g>
     </>
   ),
+  // Elena de White: libro antiguo abierto, pluma en el tintero y una vela.
+  elena: (u) => (
+    <>
+      {fondo(u, '#E9D9BD', '#F7EFE0')}
+      <circle cx="132" cy="40" r="26" fill="#FFF4D6" opacity=".7" />
+      <rect y="94" width="168" height="26" fill="#8A5A33" />
+      <rect y="94" width="168" height="4" fill="#6E4526" />
+      <path d="M22 92c20-7 38-6 52 2 14-8 32-9 52-2V66l-4-2v24c-16-5-32-4-48 3-16-7-32-8-48-3V64l-4 2z" fill="#6B3A22" />
+      <path d="M74 90c-14-8-28-9-44-4V62c16-4 30-3 44 5z" fill="#F6ECD6" />
+      <path d="M74 90c14-8 28-9 44-4V62c-16-4-30-3-44 5z" fill="#FAF2E1" />
+      <g stroke="#CDB894" strokeWidth="1.3" strokeLinecap="round" fill="none">
+        <path d="M36 70q14-3 30 1M36 75q14-3 30 1M36 80q14-3 30 1M36 85q8-2 16 0" />
+        <path d="M82 71q14-4 30-1M82 76q14-4 30-1M82 81q14-4 30-1" />
+      </g>
+      <rect x="120" y="82" width="16" height="12" rx="3" fill="#2E3440" />
+      <rect x="122" y="79" width="12" height="4" rx="1.5" fill="#3E4656" />
+      <path d="M128 82c6-14 14-26 26-36-4 12-12 26-24 37z" fill="#FFFDF6" stroke="#CDB894" strokeWidth="1" />
+      <path d="M129 82l20-30" stroke="#CDB894" strokeWidth="1" />
+      <rect x="146" y="66" width="10" height="28" rx="2" fill="#FFF8EA" />
+      <path d="M151 66v-4" stroke="#3A3A3A" strokeWidth="1.2" />
+      <path d="M151 62c-4-4-3-9 0-13 3 4 4 9 0 13z" fill="#F08A24" />
+      <path d="M151 61c-2-2-1.5-5 0-7 1.5 2 2 5 0 7z" fill="#FFD166" />
+      <ellipse cx="151" cy="94" rx="9" ry="2" fill="#000" opacity=".15" />
+    </>
+  ),
+  // Ideales: la bandera del club, el pañuelo y el pergamino del Voto y la Ley.
+  ideales: (u) => (
+    <>
+      {fondo(u, '#D3E6F3', '#F0F7FC')}
+      <path d="M0 76l34-22 26 14 34-28 38 30 36-18v68H0z" fill="#A9C6DA" opacity=".6" />
+      <path d="M0 98q84-12 168 0v22H0z" fill="#8FBF8F" />
+      <rect x="30" y="14" width="4" height="90" rx="2" fill="#8D99A6" />
+      <circle cx="32" cy="13" r="3.5" fill="#C9A227" />
+      <path d="M34 18c14-4 24 4 38 0s18-2 26 2v30c-8-4-14-6-26-2s-24-4-38 0z" fill="#1F5A43" />
+      <path d="M66 26l10 16H56z" fill="#fff" />
+      <path d="M66 32l5 8H61z" fill="#B23A35" />
+      <ellipse cx="32" cy="104" rx="12" ry="3" fill="#000" opacity=".12" />
+      <path d="M92 70h56l-28 30z" fill="#E0B11E" />
+      <path d="M92 70h56l-4 5H96z" fill="#C9971A" />
+      <circle cx="120" cy="80" r="5" fill="#8A5A33" />
+      <circle cx="120" cy="80" r="2.2" fill="#E8C98E" />
+      <g transform="rotate(-8 132 50)">
+        <rect x="108" y="34" width="46" height="30" rx="2" fill="#FBF3E0" />
+        <rect x="104" y="31" width="6" height="36" rx="3" fill="#E7D3A8" />
+        <rect x="152" y="31" width="6" height="36" rx="3" fill="#E7D3A8" />
+        <g stroke="#B89F70" strokeWidth="1.3" strokeLinecap="round">
+          <path d="M114 42h34M114 48h34M114 54h24" />
+        </g>
+      </g>
+    </>
+  ),
   // Genérica de libros: un estante.
   estante: (u) => (
     <>
@@ -286,7 +337,11 @@ export function escenaDeCategoria(categoria) {
     return 'cine';
   }
   if (/lectura|lectur/.test(nombre)) return 'lectura';
-  if (/manual|guia|tecnica/.test(nombre)) return 'manuales';
+  if (/elena|white|profecia/.test(nombre)) return 'elena';
+  if (/ideal|voto|\bley\b|orden|himno/.test(nombre)) return 'ideales';
+  if (/biblia|biblic|devoc|matutina/.test(nombre)) return 'biblia';
+  if (/aire libre|acamp|campa/.test(nombre)) return 'aireLibre';
+  if (/manual|guia|tecnica|nudo/.test(nombre)) return 'manuales';
   if (/cuadernillo|clase|tarjeta/.test(nombre)) return 'cuadernillos';
   if (/especialidad/.test(nombre)) return 'especialidades';
   return 'estante';
