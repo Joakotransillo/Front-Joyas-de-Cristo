@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Award, CalendarCheck, ChevronRight, Compass, Medal, RefreshCw, TrendingUp, Users, Wallet } from 'lucide-react';
+import { Award, CalendarCheck, ChevronRight, Compass, Medal, NotebookPen, RefreshCw, TrendingUp, Users, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AppShell from '../components/AppShell';
-import AccesoBiblioteca from '../components/AccesoBiblioteca';
+import AccesoBiblioteca, { AccesoRapido } from '../components/AccesoBiblioteca';
 import CurvasDeNivel from '../components/CurvasDeNivel';
 import EscenaEncabezado from '../components/EscenaEncabezado';
 import Piedra from '../components/Piedra';
@@ -178,6 +178,9 @@ export default function DirectorDashboardPage() {
 
           {esDirector && <ProximoEvento />}
           <AccesoBiblioteca />
+          {esDirector && (
+            <AccesoRapido to="/cuadernillos" Icono={NotebookPen} titulo="Cuadernillos" detalle="Cargá y corregí los requisitos de cada clase" />
+          )}
 
           <section className="dd-kpis" aria-label="Indicadores del club">
             <Indicador etiqueta="Avance del cuadernillo" valor={totales.avance_promedio} porcentaje nota="Promedio de los chicos" Icono={TrendingUp} />

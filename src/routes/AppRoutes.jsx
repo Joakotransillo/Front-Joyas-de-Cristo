@@ -23,6 +23,7 @@ import AsistenciaPage from '../pages/AsistenciaPage';
 import DashboardPage from '../pages/DashboardPage';
 import DirectorDashboardPage from '../pages/DirectorDashboardPage';
 import CuadernilloPage from '../pages/CuadernilloPage';
+import CuadernillosEditorPage from '../pages/CuadernillosEditorPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import ProtectedRoute from './ProtectedRoute';
 
@@ -77,6 +78,11 @@ export default function AppRoutes() {
       </Route>
 
       {/* Tesorería: la carga el tesorero (un consejero con ese permiso); la dirección la ve. */}
+      {/* Editar los cuadernillos de clase: solo la dirección. */}
+      <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} />}>
+        <Route path="/cuadernillos" element={<CuadernillosEditorPage />} />
+      </Route>
+
       <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} permitirTesorero />}>
         <Route path="/tesoreria" element={<TesoreriaPage />} />
       </Route>
