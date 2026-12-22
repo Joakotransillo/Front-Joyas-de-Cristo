@@ -86,3 +86,57 @@ export async function quitarEspecialidadDelPersonal(especialidadId, usuarioId) {
   );
   return data;
 }
+
+// Editor de cuadernillos (solo dirección). Cada cambio devuelve el cuadernillo completo.
+
+/** Clases con sus cuadernillos regular y avanzado, y cuántas secciones y requisitos tiene cada uno. */
+export async function obtenerCuadernillosParaEditar() {
+  const { data } = await api.get('/director/cuadernillos');
+  return Array.isArray(data?.clases) ? data.clases : [];
+}
+
+export async function obtenerCuadernilloParaEditar(id) {
+  const { data } = await api.get('/director/cuadernillos/' + encodeURIComponent(id));
+  return data.cuadernillo;
+}
+
+export async function crearSeccionCuadernillo(cuadernilloId, nombre) {
+  const { data } = await api.post('/director/cuadernillos/' + encodeURIComponent(cuadernilloId) + '/secciones', { nombre });
+  return data.cuadernillo;
+}
+
+export async function renombrarSeccionCuadernillo(seccionId, nombre) {
+  const { data } = await api.patch('/director/cuadernillos/secciones/' + encodeURIComponent(seccionId), { nombre });
+  return data.cuadernillo;
+}
+
+export async function borrarSeccionCuadernillo(seccionId) {
+  const { data } = await api.delete('/director/cuadernillos/secciones/' + encodeURIComponent(seccionId));
+  return data.cuadernillo;
+}
+
+/** direccion: 'arriba' o 'abajo'. */
+export async function moverSeccionCuadernillo(seccionId, direccion) {
+  const { data } = await api.post('/director/cuadernillos/secciones/' + encodeURIComponent(seccionId) + '/mover', { direccion });
+  return data.cuadernillo;
+}
+
+export async function crearRequisitoCuadernillo(seccionId, descripcion) {
+  const { data } = await api.post('/director/cuadernillos/secciones/' + encodeURIComponent(seccionId) + '/requisitos', { descripcion });
+  return data.cuadernillo;
+}
+
+export async function editarRequisitoCuadernillo(requisitoId, descripcion) {
+  const { data } = await api.patch('/director/cuadernillos/requisitos/' + encodeURIComponent(requisitoId), { descripcion });
+  return data.cuadernillo;
+}
+
+export async function borrarRequisitoCuadernillo(requisitoId) {
+  const { data } = await api.delete('/director/cuadernillos/requisitos/' + encodeURIComponent(requisitoId));
+  return data.cuadernillo;
+}
+
+export async function moverRequisitoCuadernillo(requisitoId, direccion) {
+  const { data } = await api.post('/director/cuadernillos/requisitos/' + encodeURIComponent(requisitoId) + '/mover', { direccion });
+  return data.cuadernillo;
+}

@@ -1,4 +1,4 @@
-import { BookOpen, CircleUser, CalendarDays, ClipboardList, House, Inbox, LayoutDashboard, Library, Medal, Settings, Stethoscope, Trophy, UserCog, Users, Wallet } from 'lucide-react';
+import { BookOpen, CircleUser, CalendarDays, ClipboardList, House, Inbox, LayoutDashboard, Library, Medal, NotebookPen, Settings, Stethoscope, Trophy, UserCog, Users, Wallet } from 'lucide-react';
 import { Link, NavLink, useOutletContext } from 'react-router-dom';
 import brandLogo from '../assets/joyas-de-cristo-logo-256.png';
 import { temaParaPerfil } from '../styles/temaClase';
@@ -25,6 +25,8 @@ const SECCIONES = [
   // En el celular se llega desde el inicio, con la tarjeta de la caja.
   { to: '/tesoreria', etiqueta: 'Tesorería', Icono: Wallet, roles: ['DIRECTOR'], barra: [], tesorero: true },
   { to: '/cuadernillo', etiqueta: 'Cuadernillo', Icono: BookOpen, roles: ['CONQUISTADOR'] },
+  // El editor de cuadernillos: en el celular se llega desde el inicio del director.
+  { to: '/cuadernillos', etiqueta: 'Cuadernillos', Icono: NotebookPen, roles: ['DIRECTOR'], barra: [] },
   // En la barra del celular solo para quienes la usan a diario (entran hasta 5 secciones).
   { to: '/especialidades', etiqueta: 'Especialidades', Icono: Medal, barra: ['CONQUISTADOR', 'CONSEJERO'] },
   // Consejeros y dirección también hacen especialidades; en el celular llegan desde Especialidades.
