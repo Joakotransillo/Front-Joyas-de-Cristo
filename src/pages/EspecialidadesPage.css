@@ -340,6 +340,34 @@
   to { transform: rotate(360deg); }
 }
 
+/* Accesos al editor (solo dirección) */
+.esp-editar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--jc-borde);
+  border-radius: 12px;
+  background: var(--jc-blanco);
+  color: var(--jc-pino);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.esp-editar:focus-visible {
+  outline: 3px solid var(--jc-fogata);
+  outline-offset: 2px;
+}
+
+.espd-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 @media (min-width: 900px) {
   .esp {
     padding: 36px 40px 48px;

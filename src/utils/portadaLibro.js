@@ -1,6 +1,8 @@
 // Arma la portada de un libro: la primera página del PDF o una imagen elegida,
 // achicada a JPEG para que pese poco (unos 50 KB).
 
+import { imagenALienzo } from './imagenes';
+
 const ANCHO_PORTADA = 480;
 const CALIDAD = 0.82;
 
@@ -57,24 +59,5 @@ export async function portadaDesdePdf(pdf) {
 /** Achica una imagen elegida (JPG, PNG o WebP) al ancho de la portada. */
 export async function portadaDesdeImagen(archivo) {
   if (!archivo?.type?.startsWith('image/')) throw new Error('La portada tiene que ser una imagen.');
-  const url = URL.createObjectURL(archivo);
-  try {
-    const imagen = await new Promise((resolve, reject) => {
-      const elemento = new Image();
-      elemento.onload = () => resolve(elemento);
-      elemento.onerror = () => reject(new Error('No pudimos leer esa imagen.'));
-      elemento.src = url;
-    });
-    const escala = Math.min(1, ANCHO_PORTADA / imagen.naturalWidth);
-    const lienzo = document.createElement('canvas');
-    lienzo.width = Math.max(1, Math.round(imagen.naturalWidth * escala));
-    lienzo.height = Math.max(1, Math.round(imagen.naturalHeight * escala));
-    const contexto = lienzo.getContext('2d');
-    contexto.fillStyle = '#fff';
-    contexto.fillRect(0, 0, lienzo.width, lienzo.height);
-    contexto.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
-    return await lienzoAJpeg(lienzo);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  return lienzoAJpeg(await imagenALienzo(archivo, { escala: (ancho) => ANCHO_PORTADA / ancho, fondo: '#fff' }));
 }

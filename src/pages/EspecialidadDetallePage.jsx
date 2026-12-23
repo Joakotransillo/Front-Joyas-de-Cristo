@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Check, Lock, RefreshCw, Users } from 'lucide-react';
+import { ArrowLeft, Check, Lock, Pencil, RefreshCw, Users } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import AprobarEspecialidad from '../components/AprobarEspecialidad';
@@ -137,9 +137,16 @@ export default function EspecialidadDetallePage() {
   return (
     <AppShell perfil={perfil}>
       <div className="esp espd" style={{ '--cat': tema.color, '--cat-texto': tema.texto, '--cat-tinta': tema.tinta }}>
-        <Link className="espd-back" to={destinoVolver}>
-          <ArrowLeft size={18} aria-hidden="true" />{especialidad.categoria || 'Especialidades'}
-        </Link>
+        <div className="espd-barra">
+          <Link className="espd-back" to={destinoVolver}>
+            <ArrowLeft size={18} aria-hidden="true" />{especialidad.categoria || 'Especialidades'}
+          </Link>
+          {perfil?.rol === 'DIRECTOR' && (
+            <Link className="esp-editar" to={'/especialidades/' + especialidad.id + '/editar'}>
+              <Pencil size={16} aria-hidden="true" />Editar
+            </Link>
+          )}
+        </div>
 
         <article className="espf" aria-labelledby="espf-nombre">
           <div className="espf-franja">

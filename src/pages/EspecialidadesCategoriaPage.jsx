@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Medal, RefreshCw, Search, X } from 'lucide-react';
+import { ArrowLeft, Medal, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import EscenaCategoria from '../components/EscenaCategoria';
@@ -107,6 +107,11 @@ export default function EspecialidadesCategoriaPage() {
                   ? `${completadas} de ${especialidades.length} completadas · ordenadas por código`
                   : `${especialidades.length} ${especialidades.length === 1 ? 'especialidad' : 'especialidades'} · ordenadas por código`}
             </p>
+            {perfil?.rol === 'DIRECTOR' && (
+              <Link className="esp-editar" to={'/especialidades/nueva?categoria=' + categoria.sigla}>
+                <Plus size={17} aria-hidden="true" />Agregar especialidad
+              </Link>
+            )}
           </header>
 
           {especialidades.length === 0 ? (

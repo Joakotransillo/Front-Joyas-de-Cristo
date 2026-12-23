@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BookOpenCheck, ChevronDown, ChevronUp, NotebookPen, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { BookOpenCheck, NotebookPen, Plus, RefreshCw } from 'lucide-react';
 import AppShell from '../components/AppShell';
+import { Acciones, Confirmar, cantidad, mensajeError } from '../components/EditorPiezas';
 import { usePerfil } from '../hooks/usePerfil';
 import {
   borrarRequisitoCuadernillo,
@@ -17,26 +18,11 @@ import {
 } from '../services/directorService';
 import './CuadernillosEditorPage.css';
 
-const mensajeError = (error, alternativo) => error?.response?.data?.mensaje || alternativo;
 const TIPOS = [
   { valor: 'REGULAR', etiqueta: 'Regular' },
   { valor: 'AVANZADA', etiqueta: 'Avanzada' }
 ];
-const cantidad = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const totalRequisitos = (cuadernillo) => cuadernillo.secciones.reduce((suma, seccion) => suma + seccion.requisitos.length, 0);
-
-/** Pregunta antes de borrar, en el mismo lugar. */
-function Confirmar({ texto, onSi, onNo, ocupado }) {
-  return (
-    <div className="cue-confirmar" role="alertdialog" aria-label={texto}>
-      <p>{texto}</p>
-      <div>
-        <button type="button" className="cue-btn cue-btn--peligro" onClick={onSi} disabled={ocupado}>{ocupado ? 'Borrando...' : 'Sí, borrar'}</button>
-        <button type="button" className="cue-btn" onClick={onNo} disabled={ocupado}>No</button>
-      </div>
-    </div>
-  );
-}
 
 /** Texto de un requisito o nombre de sección: se escribe y se guarda ahí mismo. */
 function CampoTexto({ inicial = '', multilinea, etiqueta, ayuda, textoGuardar, onGuardar, onCancelar, permitirVarios = false }) {
@@ -130,26 +116,6 @@ function CampoTexto({ inicial = '', multilinea, etiqueta, ayuda, textoGuardar, o
 }
 
 const AYUDA_LECTURA = 'Para una lectura bíblica escribí "Lectura bíblica:" y los capítulos, separando los libros con punto. Por ejemplo: Lectura bíblica: Génesis 1; 2; 4:1-16. Éxodo 3. Los chicos van a ver la lista para tildar.';
-
-/** Botones chicos de una fila: subir, bajar, editar y borrar. */
-function Acciones({ nombre, esPrimero, esUltimo, ocupado, onMover, onEditar, onBorrar }) {
-  return (
-    <div className="cue-acciones">
-      <button type="button" className="cue-icono" onClick={() => onMover('arriba')} disabled={ocupado || esPrimero} aria-label={`Subir ${nombre}`} title="Subir">
-        <ChevronUp size={18} aria-hidden="true" />
-      </button>
-      <button type="button" className="cue-icono" onClick={() => onMover('abajo')} disabled={ocupado || esUltimo} aria-label={`Bajar ${nombre}`} title="Bajar">
-        <ChevronDown size={18} aria-hidden="true" />
-      </button>
-      <button type="button" className="cue-icono" onClick={onEditar} disabled={ocupado} aria-label={`Editar ${nombre}`} title="Editar">
-        <Pencil size={17} aria-hidden="true" />
-      </button>
-      <button type="button" className="cue-icono cue-icono--borrar" onClick={onBorrar} disabled={ocupado} aria-label={`Borrar ${nombre}`} title="Borrar">
-        <Trash2 size={17} aria-hidden="true" />
-      </button>
-    </div>
-  );
-}
 
 function Requisito({ requisito, esPrimero, esUltimo, ocupado, ejecutar }) {
   const [editando, setEditando] = useState(false);

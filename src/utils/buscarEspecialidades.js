@@ -42,3 +42,26 @@ export function separarIncisos(texto = '') {
   }
   return { texto: principal.join(' '), vinetas, incisos };
 }
+
+/**
+ * Separa una lista pegada del manual en puntos: cada uno empieza con su número ("1.", "2)", "3 -").
+ * Solo corta si el número es el que sigue, así un "3." suelto adentro de un punto no lo parte.
+ * Los incisos "a)", "b)" y las viñetas quedan en renglones de su punto.
+ */
+export function separarPuntos(texto = '') {
+  const puntos = [];
+  let esperado = null;
+  for (const linea of String(texto).split(/\r?\n/).map((item) => item.trim()).filter(Boolean)) {
+    const inicio = linea.match(/^(\d{1,3})\s*[.)\-–]+(?!\d)\s*(.*)$/);
+    const numero = inicio ? Number(inicio[1]) : null;
+    if (inicio && (esperado === null || numero === esperado)) {
+      puntos.push(inicio[2] ? [inicio[2]] : []);
+      esperado = numero + 1;
+    } else if (puntos.length > 0) {
+      puntos[puntos.length - 1].push(linea);
+    } else {
+      puntos.push([linea]);
+    }
+  }
+  return puntos.map((lineas) => lineas.join('\n')).filter(Boolean);
+}
