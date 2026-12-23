@@ -7,6 +7,7 @@ import ConfiguracionPage from '../pages/ConfiguracionPage';
 import EspecialidadesPage from '../pages/EspecialidadesPage';
 import EspecialidadDetallePage from '../pages/EspecialidadDetallePage';
 import EspecialidadesCategoriaPage from '../pages/EspecialidadesCategoriaPage';
+import EspecialidadEditorPage from '../pages/EspecialidadEditorPage';
 import PerfilPage from '../pages/PerfilPage';
 import BibliotecaPage from '../pages/BibliotecaPage';
 import BibliotecaCategoriaPage from '../pages/BibliotecaCategoriaPage';
@@ -78,9 +79,11 @@ export default function AppRoutes() {
       </Route>
 
       {/* Tesorería: la carga el tesorero (un consejero con ese permiso); la dirección la ve. */}
-      {/* Editar los cuadernillos de clase: solo la dirección. */}
+      {/* Editar los cuadernillos de clase y las especialidades: solo la dirección. */}
       <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} />}>
         <Route path="/cuadernillos" element={<CuadernillosEditorPage />} />
+        <Route path="/especialidades/nueva" element={<EspecialidadEditorPage />} />
+        <Route path="/especialidades/:id/editar" element={<EspecialidadEditorPage />} />
       </Route>
 
       <Route element={<ProtectedRoute rolesPermitidos={['DIRECTOR']} permitirTesorero />}>

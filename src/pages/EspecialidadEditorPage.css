@@ -1,0 +1,122 @@
+/* Editor de una especialidad (solo dirección). Lo común está en components/EditorPiezas.css. */
+.ese-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--jc-pino);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ese .cue-seccion > h2,
+.ese-parche h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.ese-ficha label,
+.ese-etiqueta {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ese-ficha label small,
+.ese-etiqueta small {
+  color: var(--jc-gris);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.ese-ficha select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1.5px solid var(--jc-borde);
+  border-radius: 12px;
+  background: var(--jc-blanco);
+  color: var(--jc-tinta);
+  font: inherit;
+  font-size: 16px;
+}
+
+.ese-ficha select:focus {
+  border-color: var(--jc-pino);
+  outline: none;
+}
+
+.ese-fila {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.ese-fila > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ese-sugerido {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--jc-pino);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cue-seccion.ese-parche {
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+}
+
+.ese-parche p {
+  margin: 4px 0 10px;
+  color: var(--jc-gris);
+  font-size: 14px;
+}
+
+.ese-archivo {
+  position: relative;
+  overflow: hidden;
+}
+
+.ese-archivo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ese-archivo:focus-within {
+  outline: 3px solid var(--jc-fogata);
+  outline-offset: 2px;
+}
+
+.ese-archivo.is-ocupado {
+  opacity: 0.6;
+}
+
+.ese-borrar {
+  margin-top: 20px;
+  color: #8E3420;
+}
+
+@media (max-width: 560px) {
+  .ese-fila {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
