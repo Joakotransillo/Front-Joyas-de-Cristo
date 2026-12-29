@@ -239,6 +239,10 @@
   font-weight: 500;
 }
 
+.as-aviso svg {
+  flex: none;
+}
+
 /* Renglones */
 .as-list {
   display: flex;
@@ -335,6 +339,15 @@
   background: var(--jc-salvia);
   color: var(--jc-pino);
   font-weight: 600;
+}
+
+/* La cuota de este mes ya se pagó otro sábado: se ve, pero no se toca */
+.as-toggle--pagada {
+  border-color: transparent;
+  background: var(--jc-salvia);
+  color: var(--jc-pino);
+  font-weight: 500;
+  cursor: default;
 }
 
 .as-toggle--main {
