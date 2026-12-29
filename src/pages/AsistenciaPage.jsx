@@ -33,6 +33,10 @@ function fechaLarga(texto) {
   return largo.charAt(0).toUpperCase() + largo.slice(1);
 }
 
+const mesDe = (texto) => new Intl.DateTimeFormat('es-AR', { month: 'long' }).format(new Date(texto + 'T12:00:00'));
+// '2026-03-07' → '7/3'
+const diaCorto = (texto) => Number(texto.slice(8)) + '/' + Number(texto.slice(5, 7));
+
 const sinTildes = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Planilla del sábado con todos los chicos, agrupados por unidad. La usan la dirección y el secretario. */
@@ -77,15 +81,17 @@ function PlanillaAsistencia({ perfil }) {
     return () => window.removeEventListener('beforeunload', alSalir);
   }, [cambios]);
 
-  const conquistadores = planilla?.conquistadores || [];
+  const conquistadores = useMemo(() => planilla?.conquistadores || [], [planilla]);
 
   const totales = useMemo(() => {
     const valores = Object.values(marcas);
     return {
       presentes: valores.filter((item) => item.presente).length,
-      ...Object.fromEntries(MARCAS.map(({ campo }) => [campo, valores.filter((item) => item[campo]).length]))
+      ...Object.fromEntries(MARCAS.map(({ campo }) => [campo, valores.filter((item) => item[campo]).length])),
+      // La cuota es por mes: también cuentan los que ya la pagaron otro sábado.
+      cuota: conquistadores.filter((item) => item.cuota_pagada || marcas[item.id]?.cuota).length
     };
-  }, [marcas]);
+  }, [marcas, conquistadores]);
 
   const cambiar = (id, campo) => {
     setAviso('');
@@ -124,8 +130,23 @@ function PlanillaAsistencia({ perfil }) {
         registros: conquistadores.map((item) => ({ conquistador_id: item.id, ...(marcas[item.id] || VACIO) }))
       });
       setCambios(false);
-      setPlanilla((actual) => ({ ...actual, guardada: true }));
-      setAviso(`Guardamos la asistencia: ${respuesta.presentes} de ${respuesta.guardados} presentes.`);
+      // Si alguien ya había pagado este mes (lo cargó otra persona mientras tanto), su cuota no se repite.
+      const repetidas = new Map((respuesta.cuotas_repetidas || []).map((item) => [item.id, item]));
+      setPlanilla((actual) => ({
+        ...actual,
+        guardada: true,
+        conquistadores: actual.conquistadores.map((item) => (
+          repetidas.has(item.id) ? { ...item, cuota_pagada: repetidas.get(item.id).fecha } : item
+        ))
+      }));
+      if (repetidas.size > 0) {
+        setMarcas((actuales) => ({
+          ...actuales,
+          ...Object.fromEntries([...repetidas.keys()].map((id) => [id, { ...actuales[id], cuota: false }]))
+        }));
+      }
+      const yaPagaron = [...repetidas.values()].map((item) => `${item.nombre_completo} (${diaCorto(item.fecha)})`).join(', ');
+      setAviso(`Guardamos la asistencia: ${respuesta.presentes} de ${respuesta.guardados} presentes.${yaPagaron ? ` No repetimos la cuota de quienes ya pagaron este mes: ${yaPagaron}.` : ''}`);
     } catch (fallo) {
       setErrorGuardado(fallo?.response?.data?.mensaje || 'No pudimos guardar la asistencia. Intentá de nuevo.');
     } finally {
@@ -203,7 +224,7 @@ function PlanillaAsistencia({ perfil }) {
               </span>
               <div className="as-totals">
                 <span><strong>{totales.presentes}</strong>/{conquistadores.length} presentes</span>
-                {MARCAS.map(({ campo, etiqueta }) => <span key={campo}><strong>{totales[campo]}</strong> {etiqueta.toLowerCase()}</span>)}
+                {MARCAS.map(({ campo, etiqueta }) => <span key={campo}><strong>{totales[campo]}</strong> {campo === 'cuota' ? `cuota de ${mesDe(fecha)}` : etiqueta.toLowerCase()}</span>)}
               </div>
               <button type="button" className="as-link" onClick={todosPresentes}>
                 <UserCheck size={16} aria-hidden="true" />Marcar a todos presentes
@@ -243,7 +264,12 @@ function PlanillaAsistencia({ perfil }) {
                         {marca.presente ? <Check size={16} strokeWidth={3} aria-hidden="true" /> : null}
                         {marca.presente ? 'Presente' : 'Ausente'}
                       </button>
-                      {MARCAS.map(({ campo, etiqueta, Icono }) => (
+                      {MARCAS.map(({ campo, etiqueta, Icono }) => (campo === 'cuota' && item.cuota_pagada ? (
+                        <span key={campo} className="as-toggle as-toggle--pagada">
+                          <Check size={16} strokeWidth={3} aria-hidden="true" />
+                          <span><span className="sr-only">Cuota de {mesDe(fecha)}: </span>Pagó {diaCorto(item.cuota_pagada)}</span>
+                        </span>
+                      ) : (
                         <button
                           key={campo}
                           type="button"
@@ -255,7 +281,7 @@ function PlanillaAsistencia({ perfil }) {
                           <Icono size={16} aria-hidden="true" />
                           <span>{etiqueta}</span>
                         </button>
-                      ))}
+                      )))}
                     </div>
                   </li>
                 );

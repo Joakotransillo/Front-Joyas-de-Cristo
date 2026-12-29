@@ -267,7 +267,7 @@ export default function DirectorDashboardPage() {
                       <span>De los que vinieron:</span>
                       <ul>
                         <li><b>{elegido.biblia}%</b> con Biblia</li>
-                        <li><b>{elegido.cuota}%</b> pagaron cuota</li>
+                        <li><b>{elegido.cuota}%</b> con la cuota del mes paga</li>
                         <li><b>{elegido.panuelo}%</b> con pañuelo</li>
                       </ul>
                     </div>

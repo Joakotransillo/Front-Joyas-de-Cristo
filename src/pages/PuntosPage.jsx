@@ -21,9 +21,9 @@ function Puesto({ numero }) {
   return <span className={clase} aria-label={`Puesto ${numero}`}>{numero}</span>;
 }
 
-// "Vino 12 sábados · Biblia 10 · Cuota 8 · Pañuelo 11"
+// "Vino 12 sábados · Biblia 10 · Cuota 3 meses · Pañuelo 11"
 function detalleDe(chico) {
-  return [`Vino ${sabadosTexto(chico.presentes)}`, ...MARCAS.map(({ campo, etiqueta }) => `${etiqueta} ${chico.marcas[campo]}`)].join(' · ');
+  return [`Vino ${sabadosTexto(chico.presentes)}`, ...MARCAS.map(({ campo, etiqueta }) => `${etiqueta} ${chico.marcas[campo]}${campo === 'cuota' ? (chico.marcas[campo] === 1 ? ' mes' : ' meses') : ''}`)].join(' · ');
 }
 
 function ListaUnidades({ unidades, miUnidadId }) {
@@ -106,7 +106,7 @@ export default function PuntosPage() {
             )}
           </div>
           <p className="pt-rules">
-            Cada sábado, <b>presente suma 1 punto</b> y <b>Biblia, cuota y pañuelo suman 0,5</b> cada una.
+            Cada sábado, <b>presente suma 1 punto</b> y <b>Biblia y pañuelo suman 0,5</b> cada una. La <b>cuota suma 0,5 una vez por mes</b>.
             {datos && (datos.sabados === 0
               ? <> Todavía no se cargó asistencia en {anioMostrado}.</>
               : datos.sabados === 1
